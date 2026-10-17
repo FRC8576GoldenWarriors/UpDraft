@@ -1,8 +1,8 @@
 package frc.robot.subsystems.vision.apriltag;
 
 import edu.wpi.first.math.geometry.Pose3d;
-import edu.wpi.first.math.geometry.Rotation3d;
 import edu.wpi.first.units.measure.Angle;
+import edu.wpi.first.units.measure.AngularVelocity;
 import edu.wpi.first.units.measure.Dimensionless;
 import edu.wpi.first.units.measure.Distance;
 import edu.wpi.first.units.measure.Time;
@@ -15,6 +15,15 @@ public interface VisionAprilTagIO extends VisionIO {
     MT1,
     MT2,
     NA
+  }
+
+  public enum ObservationRejectionReason {
+    REJECT_MT1,
+    OBSERVATION_HAS_NO_TAGS,
+    POSE_TOO_HIGH,
+    POSE_OUT_OF_FIELD,
+    TOO_FAR_FROM_CAMERA,
+    OBSERVATION_IS_OK
   }
 
   default void updateInputs(VisionAprilTagIOInputs inputs) {}
@@ -56,5 +65,11 @@ public interface VisionAprilTagIO extends VisionIO {
       Angle yawDev,
       Time timestamp) {}
 
-  default void setRobotOrientation(Rotation3d robotRotation, Rotation3d robotAngularVelocities) {}
+  default void setRobotOrientation(
+      Angle yaw,
+      AngularVelocity yawRate,
+      Angle pitch,
+      AngularVelocity pitchRate,
+      Angle roll,
+      AngularVelocity rollRate) {}
 }

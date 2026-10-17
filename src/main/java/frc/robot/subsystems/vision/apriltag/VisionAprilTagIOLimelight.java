@@ -2,10 +2,12 @@ package frc.robot.subsystems.vision.apriltag;
 
 import static edu.wpi.first.units.Units.Celsius;
 import static edu.wpi.first.units.Units.Degrees;
+import static edu.wpi.first.units.Units.DegreesPerSecond;
 import static edu.wpi.first.units.Units.Meters;
 import static edu.wpi.first.units.Units.Microseconds;
 import static edu.wpi.first.units.Units.Milliseconds;
 import static edu.wpi.first.units.Units.Percent;
+import static edu.wpi.first.units.Units.Seconds;
 
 import edu.wpi.first.math.geometry.Pose3d;
 import edu.wpi.first.math.geometry.Rotation3d;
@@ -21,10 +23,12 @@ import edu.wpi.first.networktables.NetworkTable;
 import edu.wpi.first.networktables.NetworkTableInstance;
 import edu.wpi.first.networktables.TimestampedDoubleArray;
 import edu.wpi.first.units.measure.Angle;
+import edu.wpi.first.units.measure.AngularVelocity;
 import edu.wpi.first.units.measure.Dimensionless;
 import edu.wpi.first.units.measure.Distance;
 import edu.wpi.first.units.measure.Temperature;
 import edu.wpi.first.units.measure.Time;
+import edu.wpi.first.wpilibj.Timer;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -52,6 +56,7 @@ public class VisionAprilTagIOLimelight implements VisionAprilTagIO {
 
   private final DoubleArrayPublisher setCameraPoseInRobotSpacePublisher;
   private final DoubleArrayPublisher cropCameraFOVPublisher;
+  private final DoubleArrayPublisher setOrientationPublisher;
   private final IntegerPublisher setThrottlePublisher;
   private final DoublePublisher enableRewindPublisher;
   private final DoubleArrayPublisher captureRewindPublisher;
@@ -100,6 +105,8 @@ public class VisionAprilTagIOLimelight implements VisionAprilTagIO {
 
     this.setCameraPoseInRobotSpacePublisher =
         limelightTable.getDoubleArrayTopic("camerapose_robotspace").publish();
+    this.setOrientationPublisher =
+        limelightTable.getDoubleArrayTopic("robot_orientation_set").publish();
     this.cropCameraFOVPublisher = limelightTable.getDoubleArrayTopic("crop").publish();
     this.setThrottlePublisher = limelightTable.getIntegerTopic("throttle_set").publish();
     this.enableRewindPublisher = limelightTable.getDoubleTopic("rewind_enable_set").publish();
@@ -132,9 +139,11 @@ public class VisionAprilTagIOLimelight implements VisionAprilTagIO {
     inputs.pipelineLatency = getPipelineLatency();
     inputs.captureLatency = getCaptureLatency();
 
-    double heartbeat = getHeartbeat();
-    inputs.isConnected = (inputs.heartbeat != heartbeat);
-    inputs.heartbeat = heartbeat;
+    inputs.isConnected =
+        Seconds.of(Timer.getFPGATimestamp())
+            .minus(Microseconds.of(isConnectedSubscriber.getLastChange()))
+            .lt(Milliseconds.of(250));
+    inputs.heartbeat = getHeartbeat();
 
     inputs.cpuTemperature = getCPUTemperature();
     inputs.cpuUsage = getCPUUsage();
@@ -147,6 +156,25 @@ public class VisionAprilTagIOLimelight implements VisionAprilTagIO {
     inputs.limelightAcceleration3d = getLimelightAcceleration3d();
 
     inputs.rawCorners = getRawCorners();
+  }
+
+  @Override
+  public void setRobotOrientation(
+      Angle yaw,
+      AngularVelocity yawRate,
+      Angle pitch,
+      AngularVelocity pitchRate,
+      Angle roll,
+      AngularVelocity rollRate) {
+    setOrientationPublisher.accept(
+        new double[] {
+          yaw.in(Degrees),
+          yawRate.in(DegreesPerSecond),
+          pitch.in(Degrees),
+          pitchRate.in(DegreesPerSecond),
+          roll.in(Degrees),
+          rollRate.in(DegreesPerSecond)
+        });
   }
 
   @Override
