@@ -180,9 +180,9 @@ public class VisionAprilTagIOLimelight implements VisionAprilTagIO {
   @Override
   public void setCameraPoseInRobotSpace(Pose3d robotRelativeCameraPose3d) {
     double[] cameraPoseRobotspace = new double[6];
-    cameraPoseRobotspace[0] = robotRelativeCameraPose3d.getX();
-    cameraPoseRobotspace[1] = robotRelativeCameraPose3d.getY();
-    cameraPoseRobotspace[2] = robotRelativeCameraPose3d.getZ();
+    cameraPoseRobotspace[0] = robotRelativeCameraPose3d.getMeasureX().in(Meters);
+    cameraPoseRobotspace[1] = robotRelativeCameraPose3d.getMeasureY().in(Meters);
+    cameraPoseRobotspace[2] = robotRelativeCameraPose3d.getMeasureZ().in(Meters);
 
     var cameraRotRobotspace = robotRelativeCameraPose3d.getRotation();
 

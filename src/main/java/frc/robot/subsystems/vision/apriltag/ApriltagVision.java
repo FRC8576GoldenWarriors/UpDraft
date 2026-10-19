@@ -4,7 +4,6 @@ import edu.wpi.first.math.Pair;
 import edu.wpi.first.math.geometry.Pose3d;
 import edu.wpi.first.wpilibj.Alert;
 import edu.wpi.first.wpilibj.Alert.AlertType;
-import frc.robot.subsystems.vision.Vision.PoseEstimateConsumer;
 import frc.robot.subsystems.vision.VisionConstants;
 import frc.robot.subsystems.vision.apriltag.VisionAprilTagIO.AprilTag;
 import frc.robot.subsystems.vision.apriltag.VisionAprilTagIO.ObservationMethod;
@@ -24,7 +23,7 @@ public class ApriltagVision extends LoggedSubsystem {
 
   private final List<PoseObservation> validPoseObservations;
 
-  public ApriltagVision(PoseEstimateConsumer poseEstimateConsumer, CameraConfig... cameraConfigs) {
+  public ApriltagVision(CameraConfig... cameraConfigs) {
     super(VisionConstants.AprilTagVision.LOG_PATH, null, true);
 
     this.ioAndInputs = new ArrayList<>();
