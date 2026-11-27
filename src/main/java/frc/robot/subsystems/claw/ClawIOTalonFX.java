@@ -8,6 +8,7 @@ import com.ctre.phoenix6.StatusSignal;
 import com.ctre.phoenix6.controls.EmptyControl;
 import com.ctre.phoenix6.controls.VoltageOut;
 import com.ctre.phoenix6.hardware.TalonFX;
+import com.ctre.phoenix6.signals.ControlModeValue;
 import edu.wpi.first.units.measure.Angle;
 import edu.wpi.first.units.measure.AngularVelocity;
 import edu.wpi.first.units.measure.Current;
@@ -36,8 +37,11 @@ public class ClawIOTalonFX implements ClawIO {
   private final StatusSignal<Voltage> rollerVoltageSignal;
   private final StatusSignal<Current> rollerStatorCurrentSignal;
   private final StatusSignal<Current> rollerSupplyCurrentSignal;
+  private final StatusSignal<ControlModeValue> rollerControlModeValueSignal;
 
   private final HashSet<StatusSignal<Current>> rollerCurrentSignals = new HashSet<>();
+
+  private boolean hasCoralEmpirical = false;
 
   public ClawIOTalonFX() {
     rollerTalonFX = new TalonFX(ClawConstants.ROLLER_MOTOR_ID, TunerConstants.kCANBus);
@@ -50,6 +54,7 @@ public class ClawIOTalonFX implements ClawIO {
     rollerVoltageSignal = rollerTalonFX.getMotorVoltage();
     rollerStatorCurrentSignal = rollerTalonFX.getStatorCurrent();
     rollerSupplyCurrentSignal = rollerTalonFX.getSupplyCurrent();
+    rollerControlModeValueSignal = rollerTalonFX.getControlMode();
     rollerCurrentSignals.add(rollerSupplyCurrentSignal);
 
     AlertManager.getInstance()
@@ -65,7 +70,7 @@ public class ClawIOTalonFX implements ClawIO {
         rollerVelocitySignal,
         rollerVoltageSignal,
         rollerStatorCurrentSignal,
-        rollerSupplyCurrentSignal);
+        rollerControlModeValueSignal);
 
     StatusSignalRefresher.getInstance()
         .addStatusSignals(
@@ -73,7 +78,8 @@ public class ClawIOTalonFX implements ClawIO {
             rollerVelocitySignal,
             rollerVoltageSignal,
             rollerStatorCurrentSignal,
-            rollerSupplyCurrentSignal);
+            rollerSupplyCurrentSignal,
+            rollerControlModeValueSignal);
 
     rollerTalonFX.getConfigurator().apply(ClawConstants.ROLLER_CONFIG);
   }
@@ -87,7 +93,14 @@ public class ClawIOTalonFX implements ClawIO {
     inputs.rollerStatorCurrent = rollerStatorCurrentSignal.getValue();
     inputs.rollerSupplyCurrent = rollerSupplyCurrentSignal.getValue();
 
-    inputs.digitalInputCoral = coralPhotoelectric.get();
+    if (rollerControlModeValueSignal.getValue().equals(ControlModeValue.VoltageOut)) {
+      hasCoralEmpirical =
+          inputs.rollerStatorCurrent.gt(ClawConstants.ROLLER_CURRENT_DETECTION_LOWER_LIMIT)
+              && inputs.rollerStatorCurrent.lt(ClawConstants.ROLLER_CURRENT_DETECTION_UPPER_LIMIT)
+              && inputs.rollerVelocity.lt(ClawConstants.ROLLER_VELOCITY_UPPER_LIMIT);
+    }
+
+    inputs.digitalInputCoral = hasCoralEmpirical;
   }
 
   @Override

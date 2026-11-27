@@ -51,7 +51,7 @@ public class ArmConstants {
   public static final boolean PIVOT_SUPPLY_CURRENT_LIMIT_ENABLED = true;
 
   public static final InvertedValue PIVOT_INVERTED_VALUE = InvertedValue.Clockwise_Positive;
-  public static final NeutralModeValue PIVOT_NEUTRAL_MODE_VALUE = NeutralModeValue.Coast;
+  public static final NeutralModeValue PIVOT_NEUTRAL_MODE_VALUE = NeutralModeValue.Brake;
 
   public static final AngularVelocity PIVOT_MOTION_MAGIC_ANGULAR_VELOCITY =
       RotationsPerSecond.of(1.7236);
@@ -63,16 +63,16 @@ public class ArmConstants {
   public static final Frequency PIVOT_STATUS_SIGNAL_UPDATE_FREQUENCY = Hertz.of(50);
 
   public static final double PIVOT_HOMING_VOLTAGE = -2;
-  public static final Current PIVOT_HOMING_CURRENT = Amps.of(89);
+  public static final Current PIVOT_HOMING_CURRENT = Amps.of(40);
   public static final Current PIVOT_HOMING_CURRENT_TOLERANCE = Amps.of(2);
   public static final AngularVelocity PIVOT_HOMING_VELOCITY = RotationsPerSecond.of(0);
   public static final AngularVelocity PIVOT_HOMING_VELOCITY_TOLERANCE = RotationsPerSecond.of(0.1);
 
   public static final Angle PIVOT_POSITION_TOLERANCE = Rotations.of(0.005);
 
-  public static final Angle PIVOT_MAX_ANGLE = Rotations.of(0);
-  public static final Angle PIVOT_EXPECTED_HOMING_ZERO = Rotations.of(0);
-  public static final Angle PIVOT_MIN_ANGLE = Rotations.of(0);
+  public static final Angle PIVOT_MAX_ANGLE = Rotations.of(0.384033);
+  public static final Angle PIVOT_EXPECTED_HOMING_ZERO = Rotations.of(-0.245117);
+  public static final Angle PIVOT_MIN_ANGLE = Rotations.of(-0.245117);
 
   public static final Angle PICKUP_CORAL_POSITION = Rotations.of(0);
   public static final Angle CORAL_L1_POSITION = Rotations.of(0);
@@ -80,8 +80,8 @@ public class ArmConstants {
   public static final Angle CORAL_L3_POSITION = Rotations.of(0);
   public static final Angle CORAL_L4_POSITION = Rotations.of(0);
 
-  public static final Angle ALAGE_L1_POSITION = Rotations.of(0);
-  public static final Angle ALAGE_L2_POSITION = Rotations.of(0);
+  public static final Angle ALAGE_L1_POSITION = Rotations.of(0.288);
+  public static final Angle ALAGE_L2_POSITION = Rotations.of(0.1);
   public static final Angle ALAGE_FLOOR_POSITION = Rotations.of(0);
   public static final Angle ALAGE_LOLIPOP_POSITION = Rotations.of(0);
 

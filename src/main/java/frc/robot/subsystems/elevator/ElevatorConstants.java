@@ -31,9 +31,11 @@ import edu.wpi.first.units.measure.Frequency;
 import edu.wpi.first.units.measure.LinearAcceleration;
 import edu.wpi.first.units.measure.LinearVelocity;
 import edu.wpi.first.units.measure.Voltage;
+import frc.robot.util.PIDFConstants;
 
 public class ElevatorConstants {
   public static final String LOG_PATH = "Elevator";
+  public static final String LIFT_TUNING_PATH = "Lift";
   public static final boolean TUNING_MODE_ENABLED = true;
 
   public static final int LEFT_LIFT_MOTOR_ID = 35;
@@ -50,6 +52,8 @@ public class ElevatorConstants {
   public static final double KG = 0.25;
   public static final double KV = 0.118;
   public static final double KA = 0.002;
+
+  public static final PIDFConstants PIDF_CONSTANTS = new PIDFConstants(KP, KI, KD, KS, KG, KV, KA);
 
   // ! CURRENT LIMIT NOT CONFIGURED YET
   public static final Current LIFT_STATOR_CURRENT_LIMIT = Amps.of(110);
@@ -82,22 +86,27 @@ public class ElevatorConstants {
 
   public static final double LIFT_SENSOR_TO_MECHANISM_RATIO = (60 / 18);
 
-  public static final Dimensionless LINEAR_TO_ANGULAR =
-      Value.of(LIFT_SENSOR_TO_MECHANISM_RATIO).div(Value.of(Math.PI * PITCH_DIAMETER.in(Meters)));
+  private static final Dimensionless LINEAR_TO_ANGULAR =
+      Value.one().div(Value.of(Math.PI * PITCH_DIAMETER.in(Meters)));
+
+  public static final Distance PICK_UP_CORAL_POSITION = Meters.of(0);
+  public static final Distance STAND_BY_POSITION = Meters.of(0);
+  public static final Distance CORAL_L1_POSITION = Meters.of(0);
+  public static final Distance CORAL_L2_POSITION = Meters.of(0);
+  public static final Distance CORAL_L3_POSITION = Meters.of(0);
+  public static final Distance CORAL_L4_POSITION = Meters.of(0);
+  public static final Distance ALGAE_L1_POSITION = Meters.of(0);
+  public static final Distance ALGAE_L2_POSITION = Meters.of(0);
+  public static final Distance ALGAE_FLOOR_POSITION = Meters.of(0);
+  public static final Distance ALGAE_LOLIPOP_POSITION = Meters.of(0);
+  public static final Distance ALGAE_BARGE_POSITION = Meters.of(0);
 
   public static final TalonFXConfiguration LEFT_LIFT_CONFIG =
       new TalonFXConfiguration()
           .withSlot0(
-              new Slot0Configs()
+              PIDFConstants.toSlot0Configs(PIDF_CONSTANTS)
                   .withGravityType(GRAVITY_TYPE_VALUE)
-                  .withStaticFeedforwardSign(STATIC_FEEDFORWARD_SIGN_VALUE)
-                  .withKP(KP)
-                  .withKI(KI)
-                  .withKD(KD)
-                  .withKS(KS)
-                  .withKG(KG)
-                  .withKS(KV)
-                  .withKA(KA))
+                  .withStaticFeedforwardSign(STATIC_FEEDFORWARD_SIGN_VALUE))
           .withCurrentLimits(
               new CurrentLimitsConfigs()
                   .withStatorCurrentLimit(LIFT_STATOR_CURRENT_LIMIT)

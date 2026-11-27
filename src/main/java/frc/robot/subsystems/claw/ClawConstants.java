@@ -2,6 +2,7 @@ package frc.robot.subsystems.claw;
 
 import static edu.wpi.first.units.Units.Amps;
 import static edu.wpi.first.units.Units.Hertz;
+import static edu.wpi.first.units.Units.RotationsPerSecond;
 import static edu.wpi.first.units.Units.Volts;
 
 import com.ctre.phoenix6.configs.CurrentLimitsConfigs;
@@ -10,6 +11,7 @@ import com.ctre.phoenix6.configs.TalonFXConfiguration;
 import com.ctre.phoenix6.configs.VoltageConfigs;
 import com.ctre.phoenix6.signals.InvertedValue;
 import com.ctre.phoenix6.signals.NeutralModeValue;
+import edu.wpi.first.units.measure.AngularVelocity;
 import edu.wpi.first.units.measure.Current;
 import edu.wpi.first.units.measure.Frequency;
 import edu.wpi.first.units.measure.Voltage;
@@ -28,11 +30,11 @@ public class ClawConstants {
   // ! CURRENT LIMIT NOT CONFIGURED YET
 
   public static final Current ROLLER_STATOR_CURRENT_LIMIT = Amps.of(30);
-  public static final boolean ROLLER_STATOR_CURRENT_LIMIT_ENABLED = false;
+  public static final boolean ROLLER_STATOR_CURRENT_LIMIT_ENABLED = true;
   public static final Current ROLLER_SUPPLY_CURRENT_LIMIT = Amps.of(30);
-  public static final boolean ROLLER_SUPPLY_CURRENT_LIMIT_ENABLED = false;
+  public static final boolean ROLLER_SUPPLY_CURRENT_LIMIT_ENABLED = true;
 
-  public static final InvertedValue ROLLER_INVERTED_VALUE = InvertedValue.Clockwise_Positive;
+  public static final InvertedValue ROLLER_INVERTED_VALUE = InvertedValue.CounterClockwise_Positive;
   public static final NeutralModeValue ROLLER_NEUTRAL_MODE_VALUE = NeutralModeValue.Coast;
 
   public static final Voltage PEAK_FORWARD_VOLTAGE = Volts.of(12);
@@ -40,15 +42,19 @@ public class ClawConstants {
 
   public static final Frequency STATUS_SIGNAL_UPDATE_FREQUENCY = Hertz.of(50);
 
-  public static final double SCORE_CORAL_DUTY_CYCLE = 0;
+  public static final double SCORE_CORAL_DUTY_CYCLE = 0.25;
   public static final double SCORE_BARGE_ALAGE_DUTY_CYCLE = 0;
   public static final double SCORE_PROCESSOR_ALAGE_DUTY_CYCLE = 0;
 
-  public static final double PICKUP_CORAL_DUTY_CYCLE = 0;
+  public static final double PICKUP_CORAL_DUTY_CYCLE = 0.6;
   public static final double PICKUP_FLOOR_ALAGE_DUTY_CYCLE = 0;
   public static final double PICKUP_REEF_ALAGE_DUTY_CYCLE = 0;
 
   public static final double ROLLER_SENSOR_TO_MECHANISM_RATION = (36 / 12) * (48 / 8);
+
+  public static final Current ROLLER_CURRENT_DETECTION_LOWER_LIMIT = Amps.of(30);
+  public static final Current ROLLER_CURRENT_DETECTION_UPPER_LIMIT = Amps.of(80);
+  public static final AngularVelocity ROLLER_VELOCITY_UPPER_LIMIT = RotationsPerSecond.of(5);
 
   public static final TalonFXConfiguration ROLLER_CONFIG =
       new TalonFXConfiguration()

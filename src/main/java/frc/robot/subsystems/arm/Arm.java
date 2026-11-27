@@ -2,6 +2,8 @@ package frc.robot.subsystems.arm;
 
 import static edu.wpi.first.units.Units.Rotations;
 
+import frc.robot.util.loggedimpl.LoggedSystemState;
+import frc.robot.util.loggedimpl.LoggedWantedState;
 import frc.robot.util.loggedtunable.LoggedTunableDouble;
 
 public class Arm extends ArmStateMachine {
@@ -17,7 +19,7 @@ public class Arm extends ArmStateMachine {
 
   private boolean isHomed = false;
 
-  public enum WantedState {
+  public enum WantedState implements LoggedWantedState {
     IDLE,
     PICKUP_CORAL,
     CORAL_L1,
@@ -35,7 +37,7 @@ public class Arm extends ArmStateMachine {
     ZERO
   }
 
-  private enum SystemState {
+  private enum SystemState implements LoggedSystemState {
     IDLING,
     PICKING_UP_CORAL,
     MOVING_TO_CORAL_L1,
@@ -67,8 +69,8 @@ public class Arm extends ArmStateMachine {
     processInputs(inputs);
 
     systemState = handleStateTransition();
-    record("WantedState", wantedState);
-    record("SystemState", systemState);
+    recordWantedState(wantedState);
+    recordSystemState(systemState);
     record("isHomed", isHomed);
 
     applyStates();
@@ -183,6 +185,7 @@ public class Arm extends ArmStateMachine {
 
   protected void zeroing() {
     io.zero();
+    setWantedState(WantedState.IDLE);
   }
 
   @Override

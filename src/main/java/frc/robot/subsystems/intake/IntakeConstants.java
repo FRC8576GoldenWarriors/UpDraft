@@ -11,7 +11,6 @@ import com.ctre.phoenix6.configs.CurrentLimitsConfigs;
 import com.ctre.phoenix6.configs.FeedbackConfigs;
 import com.ctre.phoenix6.configs.MotionMagicConfigs;
 import com.ctre.phoenix6.configs.MotorOutputConfigs;
-import com.ctre.phoenix6.configs.Slot0Configs;
 import com.ctre.phoenix6.configs.TalonFXConfiguration;
 import com.ctre.phoenix6.configs.VoltageConfigs;
 import com.ctre.phoenix6.signals.GainSchedBehaviorValue;
@@ -26,6 +25,7 @@ import edu.wpi.first.units.measure.Current;
 import edu.wpi.first.units.measure.Frequency;
 import edu.wpi.first.units.measure.Voltage;
 import frc.robot.util.GearRatio;
+import frc.robot.util.PIDFConstants;
 
 public class IntakeConstants {
 
@@ -82,19 +82,14 @@ public class IntakeConstants {
   public static final double KV = 4.189; // 1.1336;
   public static final double KA = 0.0469; // 0.0;
 
+  public static final PIDFConstants PIDF_CONSTANTS = new PIDFConstants(KP, KI, KD, KS, KG, KV, KA);
+
   public static final TalonFXConfiguration PIVOT_CONFIG =
       new TalonFXConfiguration()
           .withSlot0(
-              new Slot0Configs()
+              PIDFConstants.toSlot0Configs(PIDF_CONSTANTS)
                   .withGravityType(GRAVITY_TYPE_VALUE)
-                  .withStaticFeedforwardSign(STATIC_FEEDFORWARD_SIGN_VALUE)
-                  .withKP(KP)
-                  .withKI(KI)
-                  .withKD(KD)
-                  .withKS(KS)
-                  .withKG(KG)
-                  .withKV(KV)
-                  .withKA(KA))
+                  .withStaticFeedforwardSign(STATIC_FEEDFORWARD_SIGN_VALUE))
           .withCurrentLimits(
               new CurrentLimitsConfigs()
                   .withStatorCurrentLimit(PIVOT_STATOR_CURRENT_LIMIT)

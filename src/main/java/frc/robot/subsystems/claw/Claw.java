@@ -137,4 +137,10 @@ public class Claw extends ClawStateMachine {
   public boolean getCoralDetected() {
     return inputs.digitalInputCoral;
   }
+
+  public boolean getCoralDetectedEmpirical() {
+    return inputs.rollerStatorCurrent.gt(ClawConstants.ROLLER_CURRENT_DETECTION_LOWER_LIMIT)
+        && inputs.rollerStatorCurrent.lt(ClawConstants.ROLLER_CURRENT_DETECTION_UPPER_LIMIT)
+        && inputs.rollerVelocity.lt(ClawConstants.ROLLER_VELOCITY_UPPER_LIMIT);
+  }
 }

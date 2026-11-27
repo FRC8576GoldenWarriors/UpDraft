@@ -15,6 +15,8 @@ import frc.robot.subsystems.intake.Intake;
 import frc.robot.subsystems.swerve.Swerve;
 import frc.robot.subsystems.transport.Transport;
 import frc.robot.util.loggedimpl.LoggedSubsystem;
+import frc.robot.util.loggedimpl.LoggedSystemState;
+import frc.robot.util.loggedimpl.LoggedWantedState;
 import java.util.Arrays;
 
 public class Orca extends LoggedSubsystem {
@@ -29,7 +31,7 @@ public class Orca extends LoggedSubsystem {
   private final Claw claw;
   private final Elevator elevator;
 
-  public enum WantedState {
+  public enum WantedState implements LoggedWantedState {
     // Swerve States
     DEFAULT_STATE,
     TELEOP,
@@ -47,10 +49,11 @@ public class Orca extends LoggedSubsystem {
     RETRACT,
     OUTTAKE,
     HOLD,
-    HOME_ARM
+    HOME_ARM,
+    GRAB
   }
 
-  private enum SystemState {
+  private enum SystemState implements LoggedSystemState {
     // Swerve States
     DEFAULT_STATE,
     TELEOP,
@@ -68,11 +71,11 @@ public class Orca extends LoggedSubsystem {
     RETRACTING,
     OUTTAKING,
     HOLDING,
-    HOMING_ARM
+    HOMING_ARM,
+    GRABBING
   }
 
   private WantedState wantedState = WantedState.IDLE;
-
   private SystemState systemState = SystemState.IDLE;
 
   public Orca(RobotContainer robotContainer) {
@@ -87,38 +90,6 @@ public class Orca extends LoggedSubsystem {
     this.elevator = robotContainer.getElevatorSubsystem();
   }
 
-  public void setWantedState(WantedState state) {
-    this.wantedState = state;
-  }
-
-  public Command commandWantedState(WantedState state) {
-    return Commands.runOnce(() -> setWantedState(state)).withName(state.toString());
-  }
-
-  public Command commandWantedState(WantedState state, String commandName) {
-    return Commands.runOnce(() -> setWantedState(state)).withName(commandName);
-  }
-
-  public Command toggleWantedState(WantedState firstToggleFirst, WantedState secondToggleSecond) {
-    return Commands.either(
-            commandWantedState(secondToggleSecond),
-            commandWantedState(firstToggleFirst),
-            () -> getWantedState() == firstToggleFirst)
-        .withName("Toggle " + firstToggleFirst.toString() + " / " + secondToggleSecond.toString());
-  }
-
-  public WantedState getWantedState() {
-    return this.wantedState;
-  }
-
-  public boolean stateEquals(WantedState state) {
-    return getWantedState() == state;
-  }
-
-  public boolean stateEqualsAny(WantedState... states) {
-    return Arrays.stream(states).anyMatch(this::stateEquals);
-  }
-
   @Override
   public void periodic() {
 
@@ -127,8 +98,8 @@ public class Orca extends LoggedSubsystem {
 
     systemState = handleStateTransitions();
 
-    record("WantedState", wantedState);
-    record("CurrentState", systemState);
+    recordWantedState(wantedState);
+    recordSystemState(systemState);
 
     applyStates();
   }
@@ -151,6 +122,7 @@ public class Orca extends LoggedSubsystem {
       case RETRACT -> SystemState.RETRACTING;
       case OUTTAKE -> SystemState.OUTTAKING;
       case HOLD -> SystemState.HOLDING;
+      case GRAB -> SystemState.GRABBING;
       default -> SystemState.IDLE;
     };
   }
@@ -174,6 +146,7 @@ public class Orca extends LoggedSubsystem {
       case RETRACTING -> retracting();
       case OUTTAKING -> outtaking();
       case HOLDING -> holding();
+      case GRABBING -> grabbing();
       default -> idling();
     }
   }
@@ -199,6 +172,9 @@ public class Orca extends LoggedSubsystem {
     swerve.setWantedState(Swerve.WantedState.IDLE);
     intake.setWantedState(Intake.WantedState.IDLE);
     transport.setWantedState(Transport.WantedState.IDLE);
+    arm.setWantedState(Arm.WantedState.IDLE);
+    elevator.setWantedState(Elevator.WantedState.IDLE);
+    claw.setWantedState(Claw.WantedState.IDLE);
   }
 
   private void zeroing() {
@@ -237,6 +213,10 @@ public class Orca extends LoggedSubsystem {
     swerve.setWantedState(Swerve.WantedState.WHEEL_RADIUS_CHARACTERIZATION);
   }
 
+  private void grabbing() {
+    claw.setWantedState(Claw.WantedState.PICKUP_CORAL);
+  }
+
   private void intaking() {
     if (cradle.isHoldingPartially()) {
       setWantedState(WantedState.HOLD);
@@ -262,5 +242,37 @@ public class Orca extends LoggedSubsystem {
     swerve.setWantedState(Swerve.WantedState.TELEOP);
     intake.setWantedState(Intake.WantedState.RETRACT);
     transport.setWantedState(Transport.WantedState.TRANSPORT_OUT);
+  }
+
+  public void setWantedState(WantedState state) {
+    this.wantedState = state;
+  }
+
+  public Command commandWantedState(WantedState state) {
+    return Commands.runOnce(() -> setWantedState(state)).withName(state.toString());
+  }
+
+  public Command commandWantedState(WantedState state, String commandName) {
+    return Commands.runOnce(() -> setWantedState(state)).withName(commandName);
+  }
+
+  public Command toggleWantedStates(WantedState firstToggleFirst, WantedState secondToggleSecond) {
+    return Commands.either(
+            commandWantedState(secondToggleSecond),
+            commandWantedState(firstToggleFirst),
+            () -> getWantedState() == firstToggleFirst)
+        .withName("Toggle " + firstToggleFirst.toString() + " / " + secondToggleSecond.toString());
+  }
+
+  public WantedState getWantedState() {
+    return this.wantedState;
+  }
+
+  public boolean stateEquals(WantedState state) {
+    return getWantedState() == state;
+  }
+
+  public boolean stateEqualsAny(WantedState... states) {
+    return Arrays.stream(states).anyMatch(this::stateEquals);
   }
 }

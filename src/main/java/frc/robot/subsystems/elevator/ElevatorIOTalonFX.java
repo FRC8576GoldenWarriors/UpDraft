@@ -1,11 +1,7 @@
 package frc.robot.subsystems.elevator;
 
 import static edu.wpi.first.units.Units.Hertz;
-import static edu.wpi.first.units.Units.Meters;
-import static edu.wpi.first.units.Units.MetersPerSecond;
 import static edu.wpi.first.units.Units.Rotations;
-import static edu.wpi.first.units.Units.RotationsPerSecond;
-import static edu.wpi.first.units.Units.Value;
 
 import com.ctre.phoenix6.BaseStatusSignal;
 import com.ctre.phoenix6.StatusSignal;
@@ -13,7 +9,6 @@ import com.ctre.phoenix6.controls.EmptyControl;
 import com.ctre.phoenix6.controls.Follower;
 import com.ctre.phoenix6.controls.MotionMagicVoltage;
 import com.ctre.phoenix6.controls.VoltageOut;
-import com.ctre.phoenix6.hardware.CANrange;
 import com.ctre.phoenix6.hardware.TalonFX;
 import com.ctre.phoenix6.signals.MotorAlignmentValue;
 import edu.wpi.first.units.measure.Angle;
@@ -26,6 +21,7 @@ import edu.wpi.first.wpilibj.Alert.AlertType;
 import frc.robot.generated.TunerConstants;
 import frc.robot.util.StatusSignalRefresher;
 import frc.robot.util.alertmanager.AlertManager;
+import frc.robot.util.loggedtunable.LoggedTunablePIDFConstants;
 import java.util.HashSet;
 import java.util.function.BooleanSupplier;
 
@@ -40,6 +36,8 @@ public class ElevatorIOTalonFX implements ElevatorIO {
   private final EmptyControl liftIdleRequest = new EmptyControl();
   private final Follower liftFollowerRequest =
       new Follower(ElevatorConstants.LEFT_LIFT_MOTOR_ID, MotorAlignmentValue.Opposed);
+
+  private final LoggedTunablePIDFConstants liftLoggedTunablePIDFConstants;
 
   private final BooleanSupplier leftMotorConnectedSignal;
   private final StatusSignal<Voltage> leftMotorVoltageSignal;
@@ -59,6 +57,34 @@ public class ElevatorIOTalonFX implements ElevatorIO {
   public ElevatorIOTalonFX() {
     leftLiftMotor = new TalonFX(ElevatorConstants.LEFT_LIFT_MOTOR_ID, TunerConstants.kCANBus);
     rightLiftMotor = new TalonFX(ElevatorConstants.RIGHT_LIFT_MOTOR_ID, TunerConstants.kCANBus);
+
+    liftLoggedTunablePIDFConstants =
+        new LoggedTunablePIDFConstants(
+            ElevatorConstants.LIFT_TUNING_PATH,
+            ElevatorConstants.TUNING_MODE_ENABLED,
+            (values) -> {
+              leftLiftMotor
+                  .getConfigurator()
+                  .apply(
+                      ElevatorConstants.LEFT_LIFT_CONFIG
+                          .Slot0
+                          .withKP(values[0])
+                          .withKI(values[1])
+                          .withKD(values[2])
+                          .withKS(values[3])
+                          .withKG(values[4])
+                          .withKV(values[5])
+                          .withKA(values[6]));
+            },
+            new double[] {
+              ElevatorConstants.KP,
+              ElevatorConstants.KI,
+              ElevatorConstants.KD,
+              ElevatorConstants.KS,
+              ElevatorConstants.KG,
+              ElevatorConstants.KV,
+              ElevatorConstants.KA
+            });
 
     leftMotorConnectedSignal = () -> leftLiftMotor.isConnected();
     leftMotorVoltageSignal = leftLiftMotor.getMotorVoltage();
@@ -115,26 +141,6 @@ public class ElevatorIOTalonFX implements ElevatorIO {
     leftLiftMotor.getConfigurator().apply(ElevatorConstants.LEFT_LIFT_CONFIG);
     rightLiftMotor.getConfigurator().apply(ElevatorConstants.RIGHT_LIFT_CONFIG);
 
-    TalonFX m1 = new TalonFX(20, TunerConstants.kCANBus);
-    TalonFX m2 = new TalonFX(21, TunerConstants.kCANBus);
-    TalonFX m3 = new TalonFX(25, TunerConstants.kCANBus);
-    TalonFX m4 = new TalonFX(26, TunerConstants.kCANBus);
-    CANrange c1 = new CANrange(30, TunerConstants.kCANBus);
-    CANrange c2 = new CANrange(31, TunerConstants.kCANBus);
-    TalonFX m5 = new TalonFX(40, TunerConstants.kCANBus);
-    TalonFX m6 = new TalonFX(45, TunerConstants.kCANBus);
-
-    TalonFX.optimizeBusUtilizationForAll(Hertz.zero(), m1, m2, m3, m4, m5, m6, c1, c2);
-
-    m1.close();
-    m2.close();
-    m3.close();
-    m4.close();
-    m5.close();
-    m6.close();
-    c1.close();
-    c2.close();
-
     rightLiftMotor.setControl(liftFollowerRequest);
   }
 
@@ -153,14 +159,8 @@ public class ElevatorIOTalonFX implements ElevatorIO {
     inputs.rotationalPosition = rotationalPositionSignal.getValue();
     inputs.rotationalVelocity = rotationalVelocitySignal.getValue();
 
-    inputs.linearPosition =
-        Meters.of(
-            inputs.rotationalPosition.in(Rotations)
-                * ElevatorConstants.LINEAR_TO_ANGULAR.in(Value));
-    inputs.linearVelocity =
-        MetersPerSecond.of(
-            inputs.rotationalVelocity.in(RotationsPerSecond)
-                * ElevatorConstants.LINEAR_TO_ANGULAR.in(Value));
+    inputs.linearPosition = ElevatorConstants.angularToLinear(inputs.rotationalPosition);
+    inputs.linearVelocity = ElevatorConstants.angularToLinear(inputs.rotationalVelocity);
   }
 
   @Override
@@ -180,8 +180,7 @@ public class ElevatorIOTalonFX implements ElevatorIO {
 
   @Override
   public void setWantedPosition(Distance linearPosition) {
-    setWantedPosition(
-        Rotations.of(linearPosition.in(Meters) / ElevatorConstants.LINEAR_TO_ANGULAR.in(Value)));
+    setWantedPosition(ElevatorConstants.linearToAngular(linearPosition));
   }
 
   @Override

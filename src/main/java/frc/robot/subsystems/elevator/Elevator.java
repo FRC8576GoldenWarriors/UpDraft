@@ -137,61 +137,57 @@ public class Elevator extends ElevatorStateMachine {
 
   @Override
   protected void pickingUpCoral() {
-    // TODO Auto-generated method stub
-    throw new UnsupportedOperationException("Unimplemented method 'pickingUpCoral'");
+    io.setWantedPosition(ElevatorConstants.PICK_UP_CORAL_POSITION);
+  }
+
+  @Override
+  protected void standingBy() {
+    io.setWantedPosition(ElevatorConstants.STAND_BY_POSITION);
   }
 
   @Override
   protected void movingToCoralL1() {
-    io.setWantedPosition(Meters.of(0.5));
+    io.setWantedPosition(ElevatorConstants.CORAL_L1_POSITION);
   }
 
   @Override
   protected void movingToCoralL2() {
-    // TODO Auto-generated method stub
-    throw new UnsupportedOperationException("Unimplemented method 'movingToCoralL2'");
+    io.setWantedPosition(ElevatorConstants.CORAL_L2_POSITION);
   }
 
   @Override
   protected void movingToCoralL3() {
-    // TODO Auto-generated method stub
-    throw new UnsupportedOperationException("Unimplemented method 'movingToCoralL3'");
+    io.setWantedPosition(ElevatorConstants.CORAL_L3_POSITION);
   }
 
   @Override
   protected void movingToCoralL4() {
-    // TODO Auto-generated method stub
-    throw new UnsupportedOperationException("Unimplemented method 'movingToCoralL4'");
+    io.setWantedPosition(ElevatorConstants.CORAL_L4_POSITION);
   }
 
   @Override
   protected void movingToAlageL1() {
-    // TODO Auto-generated method stub
-    throw new UnsupportedOperationException("Unimplemented method 'movingToAlageL1'");
+    io.setWantedPosition(ElevatorConstants.ALGAE_L1_POSITION);
   }
 
   @Override
   protected void movingToAlageL2() {
-    // TODO Auto-generated method stub
-    throw new UnsupportedOperationException("Unimplemented method 'movingToAlageL2'");
+    io.setWantedPosition(ElevatorConstants.ALGAE_L2_POSITION);
   }
 
   @Override
   protected void movingToAlageFloor() {
-    // TODO Auto-generated method stub
-    throw new UnsupportedOperationException("Unimplemented method 'movingToAlageFloor'");
+    io.setWantedPosition(ElevatorConstants.ALGAE_FLOOR_POSITION);
   }
 
   @Override
   protected void movingToAlageLolipop() {
-    // TODO Auto-generated method stub
-    throw new UnsupportedOperationException("Unimplemented method 'movingToAlageLolipop'");
+    io.setWantedPosition(ElevatorConstants.ALGAE_LOLIPOP_POSITION);
   }
 
   @Override
   protected void movingToBarge() {
-    // TODO Auto-generated method stub
-    throw new UnsupportedOperationException("Unimplemented method 'movingToBarge'");
+    io.setWantedPosition(ElevatorConstants.ALGAE_BARGE_POSITION);
   }
 
   @Override
@@ -200,12 +196,6 @@ public class Elevator extends ElevatorStateMachine {
     if (this.isHomed) {
       setWantedState(WantedState.IDLE);
     }
-  }
-
-  @Override
-  protected void standingBy() {
-    // TODO Auto-generated method stub
-    throw new UnsupportedOperationException("Unimplemented method 'standingBy'");
   }
 
   @Override

@@ -80,11 +80,11 @@ public class RobotContainer {
         .onTrue(Commands.runOnce(swerve::zeroHeading).withName("Reset Heading"));
 
     RobotModeTriggers.disabled()
-        .onTrue(orca.commandWantedState(WantedState.IDLE, "Idle").ignoringDisable(true));
+        .onTrue(orca.commandWantedState(WantedState.IDLE).ignoringDisable(true));
 
     RobotModeTriggers.teleop()
-        .and(() -> orca.stateEquals(WantedState.IDLE) || orca.stateEquals(WantedState.TELEOP))
-        .onTrue(orca.commandWantedState(WantedState.TELEOP, "DriveTeleop"));
+        .and(() -> orca.stateEqualsAny(WantedState.IDLE, WantedState.TELEOP))
+        .onTrue(orca.commandWantedState(WantedState.TELEOP));
   }
 
   private void configureSysIDBindings() {
@@ -127,8 +127,8 @@ public class RobotContainer {
 
     driverController
         .povDown()
-        .onTrue(orca.commandWantedState(Orca.WantedState.ZERO))
-        .onFalse(orca.commandWantedState(Orca.WantedState.IDLE));
+        .onTrue(orca.commandWantedState(WantedState.ZERO))
+        .onFalse(orca.commandWantedState(WantedState.IDLE));
 
     driverController
         .a()
@@ -151,12 +151,12 @@ public class RobotContainer {
 
     driverController
         .leftTrigger()
-        .onTrue(orca.toggleWantedState(WantedState.INTAKE, WantedState.RETRACT));
+        .onTrue(orca.toggleWantedStates(WantedState.INTAKE, WantedState.RETRACT));
 
-    driverController
-        .leftTrigger()
-        .and(() -> orca.stateEquals(WantedState.INTAKE))
-        .onTrue(orca.commandWantedState(WantedState.RETRACT));
+    // driverController
+    //     .leftTrigger()
+    //     .and(() -> orca.stateEquals(WantedState.INTAKE))
+    //     .onTrue(orca.commandWantedState(WantedState.RETRACT));
     // .onFalse(orca.commandWantedState(WantedState.RETRACT)));
 
     driverController
@@ -167,13 +167,8 @@ public class RobotContainer {
         .onFalse(orca.commandWantedState(WantedState.IDLE));
 
     driverController
-        .x()
-        .onTrue(orca.commandWantedState(WantedState.RETRACT))
-        .onFalse(orca.commandWantedState(WantedState.IDLE));
-    driverController
-        .y()
-        .onTrue(Commands.runOnce(() -> intake.setWantedState(Intake.WantedState.POSITION_MANUALLY)))
-        .onFalse(Commands.runOnce(() -> intake.setWantedState(Intake.WantedState.IDLE)));
+        .leftBumper()
+        .onTrue(orca.toggleWantedStates(WantedState.GRAB, WantedState.IDLE));
   }
 
   public Command getAutonomousCommand() {
