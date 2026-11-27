@@ -14,9 +14,9 @@ abstract class ClawStateMachine extends LoggedSubsystem {
 
   protected abstract void scoringCoral();
 
-  protected abstract void scoreingBargeAlage();
+  protected abstract void scoreingBargeAlgae();
 
-  protected abstract void scoreingProcessorAlage();
+  protected abstract void scoreingProcessorAlgae();
 
   protected abstract void pickingUpCoral();
 

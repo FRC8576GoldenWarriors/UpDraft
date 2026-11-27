@@ -22,15 +22,17 @@ abstract class ElevatorStateMachine extends LoggedSubsystem {
 
   protected abstract void movingToCoralL4();
 
-  protected abstract void movingToAlageL1();
+  protected abstract void movingToAlgaeL1();
 
-  protected abstract void movingToAlageL2();
+  protected abstract void movingToAlgaeL2();
 
-  protected abstract void movingToAlageFloor();
+  protected abstract void movingToAlgaeFloor();
 
-  protected abstract void movingToAlageLolipop();
+  protected abstract void movingToAlgaeLolipop();
 
   protected abstract void movingToBarge();
+
+  protected abstract void movingToAlgaeProcessor();
 
   protected abstract void homing();
 

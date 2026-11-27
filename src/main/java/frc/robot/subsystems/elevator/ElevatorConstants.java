@@ -101,6 +101,7 @@ public class ElevatorConstants {
   public static final Distance ALGAE_FLOOR_POSITION = Meters.of(0);
   public static final Distance ALGAE_LOLIPOP_POSITION = Meters.of(0);
   public static final Distance ALGAE_BARGE_POSITION = Meters.of(0);
+  public static final Distance ALGAE_PROCESSOR_POSITION = Meters.of(0);
 
   public static final TalonFXConfiguration LEFT_LIFT_CONFIG =
       new TalonFXConfiguration()

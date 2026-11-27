@@ -9,19 +9,19 @@ public class Claw extends ClawStateMachine {
   public enum WantedState implements LoggedWantedState {
     IDLE,
     SCORE_CORAL,
-    SCORE_BARGE_ALAGE,
-    SCORE_PROCESSOR_ALAGE,
+    SCORE_BARGE_ALGAE,
+    SCORE_PROCESSOR_ALGAE,
     PICKUP_CORAL,
-    PICKUP_FLOOR_ALAGE,
-    PICKUP_REEF_ALAGE,
+    PICKUP_FLOOR_ALGAE,
+    PICKUP_REEF_ALGAE,
     DUTY_CYCLE_MANUAL
   }
 
   private enum SystemState implements LoggedSystemState {
     IDLING,
     SCORING_CORAL,
-    SCOREING_BARGE_ALAGE,
-    SCOREING_PROCESSOR_ALAGE,
+    SCOREING_BARGE_ALGAE,
+    SCOREING_PROCESSOR_ALGAE,
     PICKING_UP_CORAL,
     PICKING_UP_FLOOR_ALGAE,
     PICKING_UP_REEF_ALGAE,
@@ -62,11 +62,11 @@ public class Claw extends ClawStateMachine {
     return switch (wantedState) {
       case IDLE -> SystemState.IDLING;
       case SCORE_CORAL -> SystemState.SCORING_CORAL;
-      case SCORE_BARGE_ALAGE -> SystemState.SCOREING_BARGE_ALAGE;
-      case SCORE_PROCESSOR_ALAGE -> SystemState.SCOREING_PROCESSOR_ALAGE;
+      case SCORE_BARGE_ALGAE -> SystemState.SCOREING_BARGE_ALGAE;
+      case SCORE_PROCESSOR_ALGAE -> SystemState.SCOREING_PROCESSOR_ALGAE;
       case PICKUP_CORAL -> SystemState.PICKING_UP_CORAL;
-      case PICKUP_FLOOR_ALAGE -> SystemState.PICKING_UP_FLOOR_ALGAE;
-      case PICKUP_REEF_ALAGE -> SystemState.PICKING_UP_REEF_ALGAE;
+      case PICKUP_FLOOR_ALGAE -> SystemState.PICKING_UP_FLOOR_ALGAE;
+      case PICKUP_REEF_ALGAE -> SystemState.PICKING_UP_REEF_ALGAE;
       case DUTY_CYCLE_MANUAL -> SystemState.DUTY_CYCLE_MANUALING;
       default -> SystemState.IDLING;
     };
@@ -76,8 +76,8 @@ public class Claw extends ClawStateMachine {
     switch (systemState) {
       case IDLING -> idling();
       case SCORING_CORAL -> scoringCoral();
-      case SCOREING_BARGE_ALAGE -> scoreingBargeAlage();
-      case SCOREING_PROCESSOR_ALAGE -> scoreingProcessorAlage();
+      case SCOREING_BARGE_ALGAE -> scoreingBargeAlgae();
+      case SCOREING_PROCESSOR_ALGAE -> scoreingProcessorAlgae();
       case PICKING_UP_CORAL -> pickingUpCoral();
       case PICKING_UP_FLOOR_ALGAE -> pickingUpFloorAlgae();
       case PICKING_UP_REEF_ALGAE -> pickingUpReefAlgae();
@@ -105,13 +105,13 @@ public class Claw extends ClawStateMachine {
   }
 
   @Override
-  protected void scoreingBargeAlage() {
-    io.setWantedDutyCycle(ClawConstants.SCORE_BARGE_ALAGE_DUTY_CYCLE);
+  protected void scoreingBargeAlgae() {
+    io.setWantedDutyCycle(ClawConstants.SCORE_BARGE_ALGAE_DUTY_CYCLE);
   }
 
   @Override
-  protected void scoreingProcessorAlage() {
-    io.setWantedDutyCycle(ClawConstants.SCORE_PROCESSOR_ALAGE_DUTY_CYCLE);
+  protected void scoreingProcessorAlgae() {
+    io.setWantedDutyCycle(ClawConstants.SCORE_PROCESSOR_ALGAE_DUTY_CYCLE);
   }
 
   @Override
@@ -121,12 +121,12 @@ public class Claw extends ClawStateMachine {
 
   @Override
   protected void pickingUpFloorAlgae() {
-    io.setWantedDutyCycle(ClawConstants.PICKUP_FLOOR_ALAGE_DUTY_CYCLE);
+    io.setWantedDutyCycle(ClawConstants.PICKUP_FLOOR_ALGAE_DUTY_CYCLE);
   }
 
   @Override
   protected void pickingUpReefAlgae() {
-    io.setWantedDutyCycle(ClawConstants.PICKUP_REEF_ALAGE_DUTY_CYCLE);
+    io.setWantedDutyCycle(ClawConstants.PICKUP_REEF_ALGAE_DUTY_CYCLE);
   }
 
   @Override

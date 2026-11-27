@@ -33,43 +33,71 @@ public class Orca extends LoggedSubsystem {
   private final Elevator elevator;
 
   public enum WantedState implements LoggedWantedState {
-    // Swerve States
-    TELEOP,
     IDLE,
+
+    TELEOP,
     SYS_ID_TRANSLATION,
     SYS_ID_STEER,
     SYS_ID_ROTATION,
     WHEEL_RADIUS_CHARACTERIZATION,
-    ZERO,
-    INTAKE,
-    RETRACT,
-    OUTTAKE,
-    HOLD,
+
     HOME_INTAKE,
     HOME_ARM,
     HOME_ARM_SEQUENCE,
     HOME_ELEVATOR,
-    GRAB,
+
+    ZERO,
+    INTAKE,
+    RETRACT,
+    OUTTAKE,
+
+    PICKUP_CORAL,
+    HOLD_CORAL,
+    SCORE_CORAL_L1,
+    SCORE_CORAL_L2,
+    SCORE_CORAL_L3,
+    SCORE_CORAL_L4,
+
+    PICKUP_ALGAE_FLOOR,
+    PICKUP_ALGAE_LOLIPOP,
+    PICKUP_ALGAE_L1,
+    PICKUP_ALGAE_L2,
+    SCORE_ALGAE_PROCESSOR,
+    SCORE_ALGAE_BARGE
   }
 
   private enum SystemState implements LoggedSystemState {
-    // Swerve States
-    TELEOP,
     IDLE,
+
+    TELEOP,
     SYS_ID_TRANSLATION,
     SYS_ID_STEER,
     SYS_ID_ROTATION,
     WHEEL_RADIUS_CHARACTERIZATION,
+
+    HOMING_INTAKE,
+    HOMING_ARM,
+    HOMING_ARM_SEQUENCE,
+    HOMING_ELEVATOR,
+
     ZEROING,
     INTAKING,
     RETRACTING,
     OUTTAKING,
-    HOLDING,
-    HOMING_INTAKE,
-    HOMING_ARM,
-    HOMING_ELEVATOR,
-    HOMING_ARM_SEQUENCE,
-    GRABBING,
+
+    PICKING_UP_CORAL,
+    HOLDING_CORAL,
+    SCORING_CORAL_L1,
+    SCORING_CORAL_L2,
+    SCORING_CORAL_L3,
+    SCORING_CORAL_L4,
+
+    PICKING_UP_ALGAE_FLOOR,
+    PICKING_UP_ALGAE_LOLIPOP,
+    PICKING_UP_ALGAE_L1,
+    PICKING_UP_ALGAE_L2,
+    SCORING_ALGAE_PROCESSOR,
+    SCORING_ALGAE_BARGE
   }
 
   private WantedState wantedState = WantedState.IDLE;
@@ -115,10 +143,20 @@ public class Orca extends LoggedSubsystem {
       case INTAKE -> SystemState.INTAKING;
       case RETRACT -> SystemState.RETRACTING;
       case OUTTAKE -> SystemState.OUTTAKING;
-      case HOLD -> SystemState.HOLDING;
-      case GRAB -> SystemState.GRABBING;
       case HOME_ELEVATOR -> SystemState.HOMING_ELEVATOR;
       case HOME_ARM_SEQUENCE -> SystemState.HOMING_ARM_SEQUENCE;
+      case PICKUP_CORAL -> SystemState.PICKING_UP_CORAL;
+      case HOLD_CORAL -> SystemState.HOLDING_CORAL;
+      case SCORE_CORAL_L1 -> SystemState.SCORING_CORAL_L1;
+      case SCORE_CORAL_L2 -> SystemState.SCORING_CORAL_L2;
+      case SCORE_CORAL_L3 -> SystemState.SCORING_CORAL_L3;
+      case SCORE_CORAL_L4 -> SystemState.SCORING_CORAL_L4;
+      case PICKUP_ALGAE_FLOOR -> SystemState.PICKING_UP_ALGAE_FLOOR;
+      case PICKUP_ALGAE_LOLIPOP -> SystemState.PICKING_UP_ALGAE_LOLIPOP;
+      case PICKUP_ALGAE_L1 -> SystemState.PICKING_UP_ALGAE_L1;
+      case PICKUP_ALGAE_L2 -> SystemState.PICKING_UP_ALGAE_L2;
+      case SCORE_ALGAE_PROCESSOR -> SystemState.SCORING_ALGAE_PROCESSOR;
+      case SCORE_ALGAE_BARGE -> SystemState.SCORING_ALGAE_BARGE;
       default -> SystemState.IDLE;
     };
   }
@@ -138,12 +176,143 @@ public class Orca extends LoggedSubsystem {
       case INTAKING -> intaking();
       case RETRACTING -> retracting();
       case OUTTAKING -> outtaking();
-      case HOLDING -> holding();
-      case GRABBING -> grabbing();
       case HOMING_ELEVATOR -> homingElevator();
       case HOMING_ARM_SEQUENCE -> homingArmSequence();
+      case PICKING_UP_ALGAE_FLOOR -> pickingUpAlgaeFloor();
+      case PICKING_UP_ALGAE_L1 -> pickingUpAlgaeL1();
+      case PICKING_UP_ALGAE_L2 -> pickingUpAlgaeL2();
+      case PICKING_UP_ALGAE_LOLIPOP -> pickingUpAlgaeLolipop();
+      case PICKING_UP_CORAL -> pickingUpCoral();
+      case SCORING_ALGAE_BARGE -> scoringAlgaeBarge();
+      case SCORING_ALGAE_PROCESSOR -> scoringAlgaeProcessor();
+      case SCORING_CORAL_L1 -> scoringCoralL1();
+      case SCORING_CORAL_L2 -> scoringCoralL2();
+      case SCORING_CORAL_L3 -> scoringCoralL3();
+      case SCORING_CORAL_L4 -> scoringCoralL4();
+      case HOLDING_CORAL -> holdingCoral();
       default -> idling();
     }
+  }
+
+  private void pickingUpAlgaeFloor() {
+    setRobotWantedStates(
+        Swerve.WantedState.TELEOP,
+        Intake.WantedState.RETRACT,
+        Transport.WantedState.IDLE,
+        Arm.WantedState.ALGAE_FLOOR,
+        Elevator.WantedState.ALGAE_FLOOR,
+        Claw.WantedState.PICKUP_FLOOR_ALGAE);
+  }
+
+  private void pickingUpAlgaeL1() {
+    setRobotWantedStates(
+        Swerve.WantedState.TELEOP,
+        Intake.WantedState.RETRACT,
+        Transport.WantedState.IDLE,
+        Arm.WantedState.ALGAE_L1,
+        Elevator.WantedState.ALGAE_L1,
+        Claw.WantedState.PICKUP_REEF_ALGAE);
+  }
+
+  private void pickingUpAlgaeL2() {
+    setRobotWantedStates(
+        Swerve.WantedState.TELEOP,
+        Intake.WantedState.RETRACT,
+        Transport.WantedState.IDLE,
+        Arm.WantedState.ALGAE_L2,
+        Elevator.WantedState.ALGAE_L2,
+        Claw.WantedState.PICKUP_REEF_ALGAE);
+  }
+
+  private void pickingUpAlgaeLolipop() {
+    setRobotWantedStates(
+        Swerve.WantedState.TELEOP,
+        Intake.WantedState.RETRACT,
+        Transport.WantedState.IDLE,
+        Arm.WantedState.ALGAE_LOLIPOP,
+        Elevator.WantedState.ALGAE_LOLIPOP,
+        Claw.WantedState.PICKUP_FLOOR_ALGAE);
+  }
+
+  private void pickingUpCoral() {
+    setRobotWantedStates(
+        Swerve.WantedState.TELEOP,
+        Intake.WantedState.RETRACT,
+        Transport.WantedState.IDLE,
+        Arm.WantedState.PICKUP_CORAL,
+        (arm.atSetpoint()) ? Elevator.WantedState.PICKUP_CORAL : Elevator.WantedState.STANDBY,
+        Claw.WantedState.PICKUP_CORAL);
+    if (claw.getCoralDetected()) setWantedState(WantedState.HOLD_CORAL);
+  }
+
+  private void holdingCoral() {
+    setRobotWantedStates(
+        Swerve.WantedState.TELEOP,
+        Intake.WantedState.RETRACT,
+        Transport.WantedState.IDLE,
+        (elevator.atSetpoint()) ? Arm.WantedState.HOLD_CORAL : Arm.WantedState.PICKUP_CORAL,
+        Elevator.WantedState.STANDBY,
+        Claw.WantedState.PICKUP_CORAL);
+  }
+
+  private void scoringAlgaeBarge() {
+    setRobotWantedStates(
+        Swerve.WantedState.TELEOP,
+        Intake.WantedState.RETRACT,
+        Transport.WantedState.IDLE,
+        Arm.WantedState.ALGAE_BARGE,
+        Elevator.WantedState.ALGAE_BARGE,
+        Claw.WantedState.SCORE_BARGE_ALGAE);
+  }
+
+  private void scoringAlgaeProcessor() {
+    setRobotWantedStates(
+        Swerve.WantedState.TELEOP,
+        Intake.WantedState.RETRACT,
+        Transport.WantedState.IDLE,
+        Arm.WantedState.ALGAE_PROCESSOR,
+        Elevator.WantedState.ALGAE_PROCESSOR,
+        Claw.WantedState.SCORE_PROCESSOR_ALGAE);
+  }
+
+  private void scoringCoralL1() {
+    setRobotWantedStates(
+        Swerve.WantedState.TELEOP,
+        Intake.WantedState.RETRACT,
+        Transport.WantedState.IDLE,
+        Arm.WantedState.CORAL_L1,
+        Elevator.WantedState.CORAL_L1,
+        Claw.WantedState.SCORE_CORAL);
+  }
+
+  private void scoringCoralL2() {
+    setRobotWantedStates(
+        Swerve.WantedState.TELEOP,
+        Intake.WantedState.RETRACT,
+        Transport.WantedState.IDLE,
+        Arm.WantedState.CORAL_L2,
+        Elevator.WantedState.CORAL_L2,
+        Claw.WantedState.SCORE_CORAL);
+  }
+
+  private void scoringCoralL3() {
+    setRobotWantedStates(
+        Swerve.WantedState.TELEOP,
+        Intake.WantedState.RETRACT,
+        Transport.WantedState.IDLE,
+        Arm.WantedState.CORAL_L3,
+        Elevator.WantedState.CORAL_L3,
+        Claw.WantedState.SCORE_CORAL);
+  }
+
+  private void scoringCoralL4() {
+    setRobotWantedStates(
+        Swerve.WantedState.TELEOP,
+        Intake.WantedState.RETRACT,
+        Transport.WantedState.IDLE,
+        Arm.WantedState.CORAL_L4,
+        Elevator.WantedState.CORAL_L4,
+        Claw.WantedState.SCORE_CORAL);
   }
 
   private void teleop() {
@@ -189,8 +358,6 @@ public class Orca extends LoggedSubsystem {
     swerve.setWantedState(Swerve.WantedState.SYS_ID_STEER);
   }
 
-  private void l1ing() {}
-
   private void homingArmSequence() {
     setRobotWantedStates(
         Swerve.WantedState.IDLE,
@@ -217,24 +384,11 @@ public class Orca extends LoggedSubsystem {
     swerve.setWantedState(Swerve.WantedState.WHEEL_RADIUS_CHARACTERIZATION);
   }
 
-  private void grabbing() {
-    claw.setWantedState(Claw.WantedState.PICKUP_CORAL);
-    if (claw.getCoralDetected()) this.setWantedState(WantedState.IDLE);
-  }
-
   private void intaking() {
-    if (cradle.isHoldingPartially()) {
-      setWantedState(WantedState.HOLD);
-    }
     swerve.setWantedState(Swerve.WantedState.TELEOP);
     intake.setWantedState(Intake.WantedState.INTAKE);
     transport.setWantedState(Transport.WantedState.TRANSPORT_IN);
-  }
-
-  private void holding() {
-    swerve.setWantedState(Swerve.WantedState.TELEOP);
-    intake.setWantedState(Intake.WantedState.RETRACT);
-    transport.setWantedState(Transport.WantedState.IDLE);
+    if (cradle.isHoldingFully()) setWantedState(WantedState.PICKUP_CORAL);
   }
 
   private void retracting() {

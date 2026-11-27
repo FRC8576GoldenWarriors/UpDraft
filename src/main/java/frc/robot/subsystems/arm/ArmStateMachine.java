@@ -14,6 +14,8 @@ abstract class ArmStateMachine extends LoggedSubsystem {
 
   protected abstract void pickingUpCoral();
 
+  protected abstract void holdingCoral();
+
   protected abstract void movingToCoralL1();
 
   protected abstract void movingToCoralL2();
@@ -22,15 +24,17 @@ abstract class ArmStateMachine extends LoggedSubsystem {
 
   protected abstract void movingToCoralL4();
 
-  protected abstract void movingToAlageL1();
+  protected abstract void movingToAlgaeL1();
 
-  protected abstract void movingToAlageL2();
+  protected abstract void movingToAlgaeL2();
 
-  protected abstract void movingToAlageFloor();
+  protected abstract void movingToAlgaeFloor();
 
-  protected abstract void movingToAlageLolipop();
+  protected abstract void movingToAlgaeLolipop();
 
   protected abstract void movingToBarge();
+
+  protected abstract void movingToAlgaeProcessor();
 
   protected abstract void homing();
 

@@ -75,17 +75,19 @@ public class ArmConstants {
   public static final Angle PIVOT_MIN_ANGLE = Rotations.of(-0.227295);
 
   public static final Angle PICKUP_CORAL_POSITION = Rotations.of(0);
+  public static final Angle HOLDING_CORAL_POSITION = Rotations.of(0);
   public static final Angle CORAL_L1_POSITION = Rotations.of(0.125);
   public static final Angle CORAL_L2_POSITION = Rotations.of(0);
   public static final Angle CORAL_L3_POSITION = Rotations.of(0);
   public static final Angle CORAL_L4_POSITION = Rotations.of(0);
 
-  public static final Angle ALAGE_L1_POSITION = Rotations.of(0.288);
-  public static final Angle ALAGE_L2_POSITION = Rotations.of(0.125);
-  public static final Angle ALAGE_FLOOR_POSITION = Rotations.of(0);
-  public static final Angle ALAGE_LOLIPOP_POSITION = Rotations.of(0);
+  public static final Angle ALGAE_L1_POSITION = Rotations.of(0.288);
+  public static final Angle ALGAE_L2_POSITION = Rotations.of(0.125);
+  public static final Angle ALGAE_FLOOR_POSITION = Rotations.of(0);
+  public static final Angle ALGAE_LOLIPOP_POSITION = Rotations.of(0);
+  public static final Angle ALGAE_PROCESSOR_POSITION = Rotations.of(0);
 
-  public static final Angle BARGE_POSITION = Rotations.of(0);
+  public static final Angle ALGAE_BARGE_POSITION = Rotations.of(0);
   public static final Angle STANDBY_POSITION = Rotations.of(0);
 
   public static final TalonFXConfiguration PIVOT_CONFIG =

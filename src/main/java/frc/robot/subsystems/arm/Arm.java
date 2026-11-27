@@ -22,15 +22,17 @@ public class Arm extends ArmStateMachine {
   public enum WantedState implements LoggedWantedState {
     IDLE,
     PICKUP_CORAL,
+    HOLD_CORAL,
     CORAL_L1,
     CORAL_L2,
     CORAL_L3,
     CORAL_L4,
-    ALAGE_L1,
-    ALAGE_L2,
-    ALAGE_FLOOR,
-    ALAGE_LOLIPOP,
-    BARGE,
+    ALGAE_L1,
+    ALGAE_L2,
+    ALGAE_FLOOR,
+    ALGAE_LOLIPOP,
+    ALGAE_BARGE,
+    ALGAE_PROCESSOR,
     HOME,
     STANDBY,
     POSITION_MANUALLY,
@@ -40,15 +42,17 @@ public class Arm extends ArmStateMachine {
   private enum SystemState implements LoggedSystemState {
     IDLING,
     PICKING_UP_CORAL,
+    HOLDING_CORAL,
     MOVING_TO_CORAL_L1,
     MOVING_TO_CORAL_L2,
     MOVING_TO_CORAL_L3,
     MOVING_TO_CORAL_L4,
-    MOVING_TO_ALAGE_L1,
-    MOVING_TO_ALAGE_L2,
-    MOVING_TO_ALAGE_FLOOR,
-    MOVING_TO_ALAGE_LOLIPOP,
-    MOVING_TO_BARGE,
+    MOVING_TO_ALGAE_L1,
+    MOVING_TO_ALGAE_L2,
+    MOVING_TO_ALGAE_FLOOR,
+    MOVING_TO_ALGAE_LOLIPOP,
+    MOVING_TO_ALGAE_BARGE,
+    MOVING_TO_ALGAE_PROCESSOR,
     HOMING,
     STANDING_BY,
     POSITIONING_MANUALLY,
@@ -80,15 +84,17 @@ public class Arm extends ArmStateMachine {
     return switch (wantedState) {
       case IDLE -> SystemState.IDLING;
       case PICKUP_CORAL -> SystemState.PICKING_UP_CORAL;
+      case HOLD_CORAL -> SystemState.HOLDING_CORAL;
       case CORAL_L1 -> SystemState.MOVING_TO_CORAL_L1;
       case CORAL_L2 -> SystemState.MOVING_TO_CORAL_L2;
       case CORAL_L3 -> SystemState.MOVING_TO_CORAL_L3;
       case CORAL_L4 -> SystemState.MOVING_TO_CORAL_L4;
-      case ALAGE_L1 -> SystemState.MOVING_TO_ALAGE_L1;
-      case ALAGE_L2 -> SystemState.MOVING_TO_ALAGE_L2;
-      case ALAGE_FLOOR -> SystemState.MOVING_TO_ALAGE_FLOOR;
-      case ALAGE_LOLIPOP -> SystemState.MOVING_TO_ALAGE_LOLIPOP;
-      case BARGE -> SystemState.MOVING_TO_BARGE;
+      case ALGAE_L1 -> SystemState.MOVING_TO_ALGAE_L1;
+      case ALGAE_L2 -> SystemState.MOVING_TO_ALGAE_L2;
+      case ALGAE_FLOOR -> SystemState.MOVING_TO_ALGAE_FLOOR;
+      case ALGAE_LOLIPOP -> SystemState.MOVING_TO_ALGAE_LOLIPOP;
+      case ALGAE_BARGE -> SystemState.MOVING_TO_ALGAE_BARGE;
+      case ALGAE_PROCESSOR -> SystemState.MOVING_TO_ALGAE_PROCESSOR;
       case HOME -> {
         if (systemState != SystemState.HOMING) {
           isHomed = false;
@@ -106,15 +112,17 @@ public class Arm extends ArmStateMachine {
     switch (systemState) {
       case IDLING -> idling();
       case PICKING_UP_CORAL -> pickingUpCoral();
+      case HOLDING_CORAL -> holdingCoral();
       case MOVING_TO_CORAL_L1 -> movingToCoralL1();
       case MOVING_TO_CORAL_L2 -> movingToCoralL2();
       case MOVING_TO_CORAL_L3 -> movingToCoralL3();
       case MOVING_TO_CORAL_L4 -> movingToCoralL4();
-      case MOVING_TO_ALAGE_L1 -> movingToAlageL1();
-      case MOVING_TO_ALAGE_L2 -> movingToAlageL2();
-      case MOVING_TO_ALAGE_FLOOR -> movingToAlageFloor();
-      case MOVING_TO_ALAGE_LOLIPOP -> movingToAlageLolipop();
-      case MOVING_TO_BARGE -> movingToBarge();
+      case MOVING_TO_ALGAE_L1 -> movingToAlgaeL1();
+      case MOVING_TO_ALGAE_L2 -> movingToAlgaeL2();
+      case MOVING_TO_ALGAE_FLOOR -> movingToAlgaeFloor();
+      case MOVING_TO_ALGAE_LOLIPOP -> movingToAlgaeLolipop();
+      case MOVING_TO_ALGAE_BARGE -> movingToBarge();
+      case MOVING_TO_ALGAE_PROCESSOR -> movingToAlgaeProcessor();
       case HOMING -> homing();
       case STANDING_BY -> standingBy();
       case POSITIONING_MANUALLY -> positioningManually();
@@ -131,6 +139,11 @@ public class Arm extends ArmStateMachine {
   @Override
   protected void pickingUpCoral() {
     io.setWantedArmPosition(ArmConstants.PICKUP_CORAL_POSITION);
+  }
+
+  @Override
+  protected void holdingCoral() {
+    io.setWantedArmPosition(ArmConstants.HOLDING_CORAL_POSITION);
   }
 
   @Override
@@ -154,28 +167,33 @@ public class Arm extends ArmStateMachine {
   }
 
   @Override
-  protected void movingToAlageL1() {
-    io.setWantedArmPosition(ArmConstants.ALAGE_L1_POSITION);
+  protected void movingToAlgaeL1() {
+    io.setWantedArmPosition(ArmConstants.ALGAE_L1_POSITION);
   }
 
   @Override
-  protected void movingToAlageL2() {
-    io.setWantedArmPosition(ArmConstants.ALAGE_L2_POSITION);
+  protected void movingToAlgaeL2() {
+    io.setWantedArmPosition(ArmConstants.ALGAE_L2_POSITION);
   }
 
   @Override
-  protected void movingToAlageFloor() {
-    io.setWantedArmPosition(ArmConstants.ALAGE_FLOOR_POSITION);
+  protected void movingToAlgaeFloor() {
+    io.setWantedArmPosition(ArmConstants.ALGAE_FLOOR_POSITION);
   }
 
   @Override
-  protected void movingToAlageLolipop() {
-    io.setWantedArmPosition(ArmConstants.ALAGE_LOLIPOP_POSITION);
+  protected void movingToAlgaeLolipop() {
+    io.setWantedArmPosition(ArmConstants.ALGAE_LOLIPOP_POSITION);
+  }
+
+  @Override
+  protected void movingToAlgaeProcessor() {
+    io.setWantedArmPosition(ArmConstants.ALGAE_PROCESSOR_POSITION);
   }
 
   @Override
   protected void movingToBarge() {
-    io.setWantedArmPosition(ArmConstants.BARGE_POSITION);
+    io.setWantedArmPosition(ArmConstants.ALGAE_BARGE_POSITION);
   }
 
   @Override

@@ -19,11 +19,12 @@ public class Elevator extends ElevatorStateMachine {
     CORAL_L2,
     CORAL_L3,
     CORAL_L4,
-    ALAGE_L1,
-    ALAGE_L2,
-    ALAGE_FLOOR,
-    ALAGE_LOLIPOP,
-    BARGE,
+    ALGAE_L1,
+    ALGAE_L2,
+    ALGAE_FLOOR,
+    ALGAE_LOLIPOP,
+    ALGAE_BARGE,
+    ALGAE_PROCESSOR,
     HOME,
     STANDBY,
     POSITION_MANUALLY,
@@ -37,11 +38,12 @@ public class Elevator extends ElevatorStateMachine {
     MOVING_TO_CORAL_L2,
     MOVING_TO_CORAL_L3,
     MOVING_TO_CORAL_L4,
-    MOVING_TO_ALAGE_L1,
-    MOVING_TO_ALAGE_L2,
-    MOVING_TO_ALAGE_FLOOR,
-    MOVING_TO_ALAGE_LOLIPOP,
-    MOVING_TO_BARGE,
+    MOVING_TO_ALGAE_L1,
+    MOVING_TO_ALGAE_L2,
+    MOVING_TO_ALGAE_FLOOR,
+    MOVING_TO_ALGAE_LOLIPOP,
+    MOVING_TO_ALGAE_BARGE,
+    MOVING_TO_ALGAE_PROCESSOR,
     HOMING,
     STANDING_BY,
     POSITIONING_MANUALLY,
@@ -97,11 +99,12 @@ public class Elevator extends ElevatorStateMachine {
       case CORAL_L2 -> SystemState.MOVING_TO_CORAL_L2;
       case CORAL_L3 -> SystemState.MOVING_TO_CORAL_L3;
       case CORAL_L4 -> SystemState.MOVING_TO_CORAL_L4;
-      case ALAGE_L1 -> SystemState.MOVING_TO_ALAGE_L1;
-      case ALAGE_L2 -> SystemState.MOVING_TO_ALAGE_L2;
-      case ALAGE_FLOOR -> SystemState.MOVING_TO_ALAGE_FLOOR;
-      case ALAGE_LOLIPOP -> SystemState.MOVING_TO_ALAGE_LOLIPOP;
-      case BARGE -> SystemState.MOVING_TO_BARGE;
+      case ALGAE_L1 -> SystemState.MOVING_TO_ALGAE_L1;
+      case ALGAE_L2 -> SystemState.MOVING_TO_ALGAE_L2;
+      case ALGAE_FLOOR -> SystemState.MOVING_TO_ALGAE_FLOOR;
+      case ALGAE_LOLIPOP -> SystemState.MOVING_TO_ALGAE_LOLIPOP;
+      case ALGAE_BARGE -> SystemState.MOVING_TO_ALGAE_BARGE;
+      case ALGAE_PROCESSOR -> SystemState.MOVING_TO_ALGAE_PROCESSOR;
       case HOME -> SystemState.HOMING;
       case STANDBY -> SystemState.STANDING_BY;
       case POSITION_MANUALLY -> SystemState.POSITIONING_MANUALLY;
@@ -118,11 +121,12 @@ public class Elevator extends ElevatorStateMachine {
       case MOVING_TO_CORAL_L2 -> movingToCoralL2();
       case MOVING_TO_CORAL_L3 -> movingToCoralL3();
       case MOVING_TO_CORAL_L4 -> movingToCoralL4();
-      case MOVING_TO_ALAGE_L1 -> movingToAlageL1();
-      case MOVING_TO_ALAGE_L2 -> movingToAlageL2();
-      case MOVING_TO_ALAGE_FLOOR -> movingToAlageFloor();
-      case MOVING_TO_ALAGE_LOLIPOP -> movingToAlageLolipop();
-      case MOVING_TO_BARGE -> movingToBarge();
+      case MOVING_TO_ALGAE_L1 -> movingToAlgaeL1();
+      case MOVING_TO_ALGAE_L2 -> movingToAlgaeL2();
+      case MOVING_TO_ALGAE_FLOOR -> movingToAlgaeFloor();
+      case MOVING_TO_ALGAE_LOLIPOP -> movingToAlgaeLolipop();
+      case MOVING_TO_ALGAE_BARGE -> movingToBarge();
+      case MOVING_TO_ALGAE_PROCESSOR -> movingToAlgaeProcessor();
       case HOMING -> homing();
       case STANDING_BY -> standingBy();
       case POSITIONING_MANUALLY -> positioningManually();
@@ -167,28 +171,33 @@ public class Elevator extends ElevatorStateMachine {
   }
 
   @Override
-  protected void movingToAlageL1() {
+  protected void movingToAlgaeL1() {
     io.setWantedPosition(ElevatorConstants.ALGAE_L1_POSITION);
   }
 
   @Override
-  protected void movingToAlageL2() {
+  protected void movingToAlgaeL2() {
     io.setWantedPosition(ElevatorConstants.ALGAE_L2_POSITION);
   }
 
   @Override
-  protected void movingToAlageFloor() {
+  protected void movingToAlgaeFloor() {
     io.setWantedPosition(ElevatorConstants.ALGAE_FLOOR_POSITION);
   }
 
   @Override
-  protected void movingToAlageLolipop() {
+  protected void movingToAlgaeLolipop() {
     io.setWantedPosition(ElevatorConstants.ALGAE_LOLIPOP_POSITION);
   }
 
   @Override
   protected void movingToBarge() {
     io.setWantedPosition(ElevatorConstants.ALGAE_BARGE_POSITION);
+  }
+
+  @Override
+  protected void movingToAlgaeProcessor() {
+    io.setWantedPosition(ElevatorConstants.ALGAE_PROCESSOR_POSITION);
   }
 
   @Override

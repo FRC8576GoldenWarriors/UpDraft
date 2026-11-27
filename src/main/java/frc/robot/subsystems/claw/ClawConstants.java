@@ -44,12 +44,12 @@ public class ClawConstants {
   public static final Frequency STATUS_SIGNAL_UPDATE_FREQUENCY = Hertz.of(50);
 
   public static final double SCORE_CORAL_DUTY_CYCLE = 0.25;
-  public static final double SCORE_BARGE_ALAGE_DUTY_CYCLE = 0;
-  public static final double SCORE_PROCESSOR_ALAGE_DUTY_CYCLE = 0;
+  public static final double SCORE_BARGE_ALGAE_DUTY_CYCLE = 0;
+  public static final double SCORE_PROCESSOR_ALGAE_DUTY_CYCLE = 0;
 
   public static final double PICKUP_CORAL_DUTY_CYCLE = 0.6;
-  public static final double PICKUP_FLOOR_ALAGE_DUTY_CYCLE = 0;
-  public static final double PICKUP_REEF_ALAGE_DUTY_CYCLE = 0;
+  public static final double PICKUP_FLOOR_ALGAE_DUTY_CYCLE = 0;
+  public static final double PICKUP_REEF_ALGAE_DUTY_CYCLE = 0;
 
   public static final double ROLLER_SENSOR_TO_MECHANISM_RATIO = (44 / 12) * (44 / 8);
 
