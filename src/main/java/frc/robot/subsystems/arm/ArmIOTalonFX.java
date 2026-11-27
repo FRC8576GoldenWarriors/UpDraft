@@ -4,9 +4,10 @@ import static edu.wpi.first.units.Units.Hertz;
 import static edu.wpi.first.units.Units.Rotations;
 
 import com.ctre.phoenix6.BaseStatusSignal;
+import com.ctre.phoenix6.StatusCode;
 import com.ctre.phoenix6.StatusSignal;
-import com.ctre.phoenix6.controls.EmptyControl;
 import com.ctre.phoenix6.controls.MotionMagicVoltage;
+import com.ctre.phoenix6.controls.NeutralOut;
 import com.ctre.phoenix6.controls.VoltageOut;
 import com.ctre.phoenix6.hardware.TalonFX;
 import edu.wpi.first.units.measure.Angle;
@@ -28,7 +29,7 @@ public class ArmIOTalonFX implements ArmIO {
 
   private final MotionMagicVoltage pivotPositionRequest = new MotionMagicVoltage(Rotations.zero());
   private final VoltageOut pivotHomingRequest = new VoltageOut(ArmConstants.PIVOT_HOMING_VOLTAGE);
-  private final EmptyControl pivotIdleRequest = new EmptyControl();
+  private final NeutralOut pivotIdleRequest = new NeutralOut();
 
   private final LoggedTunablePIDFConstants pivotLoggedTunablePIDFConstants;
 
@@ -153,7 +154,12 @@ public class ArmIOTalonFX implements ArmIO {
       pivotTalonFX.setControl(pivotHomingRequest);
       return false;
     }
-    pivotTalonFX.setPosition(ArmConstants.PIVOT_EXPECTED_HOMING_ZERO);
+
+    StatusCode pivotHomingStatusCode =
+        pivotTalonFX.setPosition(ArmConstants.PIVOT_EXPECTED_HOMING_ZERO);
+
+    if (pivotHomingStatusCode.isError()) return false;
+
     this.idle();
     return true;
   }

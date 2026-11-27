@@ -6,10 +6,11 @@ import static edu.wpi.first.units.Units.RotationsPerSecond;
 import static edu.wpi.first.units.Units.Volts;
 
 import com.ctre.phoenix6.BaseStatusSignal;
+import com.ctre.phoenix6.StatusCode;
 import com.ctre.phoenix6.StatusSignal;
 import com.ctre.phoenix6.controls.DutyCycleOut;
-import com.ctre.phoenix6.controls.EmptyControl;
 import com.ctre.phoenix6.controls.MotionMagicVoltage;
+import com.ctre.phoenix6.controls.NeutralOut;
 import com.ctre.phoenix6.controls.VoltageOut;
 import com.ctre.phoenix6.hardware.TalonFX;
 import edu.wpi.first.units.measure.Angle;
@@ -34,7 +35,7 @@ public class IntakeIOTalonFX implements IntakeIO {
   private final VoltageOut pivotHomingRequest =
       new VoltageOut(IntakeConstants.PIVOT_HOMING_VOLTAGE_OUT);
   private final DutyCycleOut rollerDutyCycleRequest = new DutyCycleOut(0);
-  private final EmptyControl intakeIdleRequest = new EmptyControl();
+  private final NeutralOut intakeIdleRequest = new NeutralOut();
 
   private final LoggedTunablePIDFConstants pivotLoggedTunablePIDFConstants;
 
@@ -198,7 +199,10 @@ public class IntakeIOTalonFX implements IntakeIO {
       pivotTalonFX.setControl(pivotHomingRequest);
       return false;
     }
-    pivotTalonFX.setPosition(IntakeConstants.EXPECTED_HOMING_ZERO);
+    StatusCode pivotHomingStatusCode =
+        pivotTalonFX.setPosition(IntakeConstants.EXPECTED_HOMING_ZERO);
+
+    if (pivotHomingStatusCode.isError()) return false;
     this.idle();
     return true;
   }

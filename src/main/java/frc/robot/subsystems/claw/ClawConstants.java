@@ -16,6 +16,7 @@ import edu.wpi.first.units.measure.AngularVelocity;
 import edu.wpi.first.units.measure.Current;
 import edu.wpi.first.units.measure.Frequency;
 import edu.wpi.first.units.measure.Voltage;
+import frc.robot.util.GearRatio;
 
 public class ClawConstants {
   public static final String LOG_PATH = "Claw/";
@@ -51,7 +52,8 @@ public class ClawConstants {
   public static final double PICKUP_FLOOR_ALGAE_DUTY_CYCLE = 0;
   public static final double PICKUP_REEF_ALGAE_DUTY_CYCLE = 0;
 
-  public static final double ROLLER_SENSOR_TO_MECHANISM_RATIO = (44 / 12) * (44 / 8);
+  public static final GearRatio ROLLER_SENSOR_TO_MECHANISM_RATIO =
+      new GearRatio().withStage(12, 44).withStage(8, 44);
 
   public static final Current ROLLER_CURRENT_DETECTION_LOWER_LIMIT = Amps.of(15);
   public static final Current ROLLER_CURRENT_DETECTION_UPPER_LIMIT = Amps.of(40);
@@ -74,5 +76,6 @@ public class ClawConstants {
                   .withPeakForwardVoltage(PEAK_FORWARD_VOLTAGE)
                   .withPeakReverseVoltage(PEAK_REVERSE_VOLTAGE))
           .withFeedback(
-              new FeedbackConfigs().withSensorToMechanismRatio(ROLLER_SENSOR_TO_MECHANISM_RATIO));
+              new FeedbackConfigs()
+                  .withSensorToMechanismRatio(ROLLER_SENSOR_TO_MECHANISM_RATIO.getRatio()));
 }

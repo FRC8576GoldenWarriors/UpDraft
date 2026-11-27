@@ -20,6 +20,7 @@ import edu.wpi.first.units.measure.AngularAcceleration;
 import edu.wpi.first.units.measure.AngularVelocity;
 import edu.wpi.first.units.measure.Current;
 import edu.wpi.first.units.measure.Frequency;
+import frc.robot.util.GearRatio;
 import frc.robot.util.PIDFConstants;
 
 public class ArmConstants {
@@ -58,7 +59,8 @@ public class ArmConstants {
   public static final AngularAcceleration PIVOT_MOTION_MAGIC_ANGULAR_ACCELERATION =
       RotationsPerSecondPerSecond.of(67.8489);
 
-  public static final double PIVOT_SENSOR_TO_MECHANISM_RATIO = 69;
+  public static final GearRatio PIVOT_SENSOR_TO_MECHANISM_RATIO =
+      new GearRatio().withStage(1, 3).withStage(1, 23);
 
   public static final Frequency PIVOT_STATUS_SIGNAL_UPDATE_FREQUENCY = Hertz.of(50);
 
@@ -111,5 +113,6 @@ public class ArmConstants {
                   .withMotionMagicCruiseVelocity(PIVOT_MOTION_MAGIC_ANGULAR_VELOCITY)
                   .withMotionMagicAcceleration(PIVOT_MOTION_MAGIC_ANGULAR_ACCELERATION))
           .withFeedback(
-              new FeedbackConfigs().withSensorToMechanismRatio(PIVOT_SENSOR_TO_MECHANISM_RATIO));
+              new FeedbackConfigs()
+                  .withSensorToMechanismRatio(PIVOT_SENSOR_TO_MECHANISM_RATIO.getRatio()));
 }

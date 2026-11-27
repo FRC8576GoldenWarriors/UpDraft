@@ -5,7 +5,7 @@ import static edu.wpi.first.units.Units.Volts;
 
 import com.ctre.phoenix6.BaseStatusSignal;
 import com.ctre.phoenix6.StatusSignal;
-import com.ctre.phoenix6.controls.EmptyControl;
+import com.ctre.phoenix6.controls.NeutralOut;
 import com.ctre.phoenix6.controls.VoltageOut;
 import com.ctre.phoenix6.hardware.TalonFX;
 import com.ctre.phoenix6.signals.ControlModeValue;
@@ -29,7 +29,7 @@ public class ClawIOTalonFX implements ClawIO {
   private final DigitalInput coralPhotoelectric;
 
   private final VoltageOut rollerVoltageRequest = new VoltageOut(Volts.zero());
-  private final EmptyControl rollerIdleRequest = new EmptyControl();
+  private final NeutralOut rollerIdleRequest = new NeutralOut();
 
   private final BooleanSupplier rollerConnectedSignal;
   private final StatusSignal<Angle> rollerPositionSignal;

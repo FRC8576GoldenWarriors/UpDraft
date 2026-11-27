@@ -142,6 +142,7 @@ public class Intake extends IntakeStateMachine {
 
   @Override
   protected void homing() {
+    io.setWantedRollerSpeed(0);
     this.isHomed = io.home();
     if (isHomed) {
       setWantedState(WantedState.IDLE);

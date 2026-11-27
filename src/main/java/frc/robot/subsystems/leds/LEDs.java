@@ -42,7 +42,7 @@ public class LEDs extends LoggedSubsystem {
     ledSubsections = new ArrayList<>();
 
     for (int i = 0; i < LEDConstants.SECTION_AMOUNT; i++) {
-      ledSubsections.add(ledBuffer.createView(i * ledsPerSection, (i + 1) * ledsPerSection));
+      ledSubsections.add(ledBuffer.createView(i * ledsPerSection, (i + 1) * ledsPerSection - 1));
     }
 
     ledStrip.start();

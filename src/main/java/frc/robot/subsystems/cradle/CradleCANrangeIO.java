@@ -55,10 +55,16 @@ public class CradleCANrangeIO implements CradleIO {
     BaseStatusSignal.setUpdateFrequencyForAll(
         CradleConstants.STATUS_SIGNAL_UPDATE_FREQUENCY,
         frontCANrangeDetectedSignal,
-        frontCANrangeDistanceSignal);
+        frontCANrangeDistanceSignal,
+        backCANrangeDetectedSignal,
+        backCANrangeDistanceSignal);
 
     StatusSignalRefresher.getInstance()
-        .addStatusSignals(frontCANrangeDetectedSignal, frontCANrangeDistanceSignal);
+        .addStatusSignals(
+            frontCANrangeDetectedSignal,
+            frontCANrangeDistanceSignal,
+            backCANrangeDetectedSignal,
+            backCANrangeDistanceSignal);
 
     frontCANrange.getConfigurator().apply(CradleConstants.FRONT_CANRANGE_PROXIMITY_PARAMS_CONFIG);
     backCANrange.getConfigurator().apply(CradleConstants.BACK_CANRANGE_PROXIMITY_PARAMS_CONFIG);

@@ -32,6 +32,7 @@ import edu.wpi.first.units.measure.Frequency;
 import edu.wpi.first.units.measure.LinearAcceleration;
 import edu.wpi.first.units.measure.LinearVelocity;
 import edu.wpi.first.units.measure.Voltage;
+import frc.robot.util.GearRatio;
 import frc.robot.util.PIDFConstants;
 
 public class ElevatorConstants {
@@ -85,7 +86,7 @@ public class ElevatorConstants {
   public static final Distance LIFT_POSITION_TOLERANCE = Centimeters.of(2);
   public static final Distance PITCH_DIAMETER = Meters.of(0.057);
 
-  public static final double LIFT_SENSOR_TO_MECHANISM_RATIO = (60 / 18);
+  public static final GearRatio LIFT_SENSOR_TO_MECHANISM_RATIO = new GearRatio().withStage(18, 60);
 
   private static final Dimensionless LINEAR_TO_ANGULAR =
       Value.one().div(Value.of(Math.PI * PITCH_DIAMETER.in(Meters)));
@@ -124,7 +125,8 @@ public class ElevatorConstants {
                   .withMotionMagicCruiseVelocity(MOTION_MAGIC_ANGULAR_VELOCITY)
                   .withMotionMagicAcceleration(MOTION_MAGIC_ANGULAR_ACCELERATION))
           .withFeedback(
-              new FeedbackConfigs().withSensorToMechanismRatio(LIFT_SENSOR_TO_MECHANISM_RATIO));
+              new FeedbackConfigs()
+                  .withSensorToMechanismRatio(LIFT_SENSOR_TO_MECHANISM_RATIO.getRatio()));
 
   public static final TalonFXConfiguration RIGHT_LIFT_CONFIG =
       new TalonFXConfiguration()
@@ -154,7 +156,8 @@ public class ElevatorConstants {
                   .withMotionMagicCruiseVelocity(MOTION_MAGIC_ANGULAR_VELOCITY)
                   .withMotionMagicAcceleration(MOTION_MAGIC_ANGULAR_ACCELERATION))
           .withFeedback(
-              new FeedbackConfigs().withSensorToMechanismRatio(LIFT_SENSOR_TO_MECHANISM_RATIO));
+              new FeedbackConfigs()
+                  .withSensorToMechanismRatio(LIFT_SENSOR_TO_MECHANISM_RATIO.getRatio()));
 
   public static Distance angularToLinear(Angle angle) {
     return Meters.of(angle.in(Rotations) / LINEAR_TO_ANGULAR.in(Value));

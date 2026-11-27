@@ -5,10 +5,11 @@ import static edu.wpi.first.units.Units.Rotations;
 import static edu.wpi.first.units.Units.RotationsPerSecond;
 
 import com.ctre.phoenix6.BaseStatusSignal;
+import com.ctre.phoenix6.StatusCode;
 import com.ctre.phoenix6.StatusSignal;
-import com.ctre.phoenix6.controls.EmptyControl;
 import com.ctre.phoenix6.controls.Follower;
 import com.ctre.phoenix6.controls.MotionMagicVoltage;
+import com.ctre.phoenix6.controls.NeutralOut;
 import com.ctre.phoenix6.controls.VoltageOut;
 import com.ctre.phoenix6.hardware.TalonFX;
 import com.ctre.phoenix6.signals.MotorAlignmentValue;
@@ -34,7 +35,7 @@ public class ElevatorIOTalonFX implements ElevatorIO {
   private final MotionMagicVoltage liftPositionRequest = new MotionMagicVoltage(Rotations.zero());
   private final VoltageOut liftHomingPositionRequest =
       new VoltageOut(ElevatorConstants.LIFT_HOMING_VOLTAGE);
-  private final EmptyControl liftIdleRequest = new EmptyControl();
+  private final NeutralOut liftIdleRequest = new NeutralOut();
   private final Follower liftFollowerRequest =
       new Follower(ElevatorConstants.LEFT_LIFT_MOTOR_ID, MotorAlignmentValue.Opposed);
 
@@ -197,8 +198,11 @@ public class ElevatorIOTalonFX implements ElevatorIO {
       leftLiftMotor.setControl(liftHomingPositionRequest);
       return false;
     }
-    leftLiftMotor.setPosition(Rotations.zero());
-    rightLiftMotor.setPosition(Rotations.zero());
+    StatusCode leftLiftHomingStatusCode = leftLiftMotor.setPosition(Rotations.zero());
+    StatusCode rightLiftHomingStatusCode = rightLiftMotor.setPosition(Rotations.zero());
+
+    if (leftLiftHomingStatusCode.isError() || rightLiftHomingStatusCode.isError()) return false;
+
     this.idle();
     return true;
   }

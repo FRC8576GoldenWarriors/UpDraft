@@ -6,7 +6,7 @@ import static edu.wpi.first.units.Units.Volts;
 import com.ctre.phoenix6.BaseStatusSignal;
 import com.ctre.phoenix6.StatusSignal;
 import com.ctre.phoenix6.controls.DutyCycleOut;
-import com.ctre.phoenix6.controls.EmptyControl;
+import com.ctre.phoenix6.controls.NeutralOut;
 import com.ctre.phoenix6.controls.VoltageOut;
 import com.ctre.phoenix6.hardware.TalonFX;
 import edu.wpi.first.units.measure.AngularVelocity;
@@ -35,7 +35,7 @@ public class TransportIOTalonFx implements TransportIO {
 
   private final VoltageOut voltageRequest = new VoltageOut(0);
   private final DutyCycleOut dutyOut = new DutyCycleOut(0);
-  private final EmptyControl idleRequest = new EmptyControl();
+  private final NeutralOut idleRequest = new NeutralOut();
 
   private final HashSet<StatusSignal<Current>> transportCurrentSignals = new HashSet<>();
 
