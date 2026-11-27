@@ -159,7 +159,7 @@ public class ArmIOTalonFX implements ArmIO {
   }
 
   @Override
-  public boolean nearSetpoint() {
+  public boolean atSetpoint() {
     return pivotPositionSignal.isNear(
         pivotPositionRequest.getPositionMeasure(), ArmConstants.PIVOT_POSITION_TOLERANCE);
   }

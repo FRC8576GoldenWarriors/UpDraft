@@ -70,18 +70,18 @@ public class ArmConstants {
 
   public static final Angle PIVOT_POSITION_TOLERANCE = Rotations.of(0.005);
 
-  public static final Angle PIVOT_MAX_ANGLE = Rotations.of(0.384033);
-  public static final Angle PIVOT_EXPECTED_HOMING_ZERO = Rotations.of(-0.245117);
-  public static final Angle PIVOT_MIN_ANGLE = Rotations.of(-0.245117);
+  public static final Angle PIVOT_MAX_ANGLE = Rotations.of(0.409668);
+  public static final Angle PIVOT_EXPECTED_HOMING_ZERO = Rotations.of(-0.227295);
+  public static final Angle PIVOT_MIN_ANGLE = Rotations.of(-0.227295);
 
   public static final Angle PICKUP_CORAL_POSITION = Rotations.of(0);
-  public static final Angle CORAL_L1_POSITION = Rotations.of(0);
+  public static final Angle CORAL_L1_POSITION = Rotations.of(0.125);
   public static final Angle CORAL_L2_POSITION = Rotations.of(0);
   public static final Angle CORAL_L3_POSITION = Rotations.of(0);
   public static final Angle CORAL_L4_POSITION = Rotations.of(0);
 
   public static final Angle ALAGE_L1_POSITION = Rotations.of(0.288);
-  public static final Angle ALAGE_L2_POSITION = Rotations.of(0.1);
+  public static final Angle ALAGE_L2_POSITION = Rotations.of(0.125);
   public static final Angle ALAGE_FLOOR_POSITION = Rotations.of(0);
   public static final Angle ALAGE_LOLIPOP_POSITION = Rotations.of(0);
 

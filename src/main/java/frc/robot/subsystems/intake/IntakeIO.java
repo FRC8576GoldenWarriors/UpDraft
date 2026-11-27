@@ -49,7 +49,7 @@ public interface IntakeIO extends LoggedIO {
     return false;
   }
 
-  default boolean nearSetpoint() {
+  default boolean atSetpoint() {
     return false;
   }
 }

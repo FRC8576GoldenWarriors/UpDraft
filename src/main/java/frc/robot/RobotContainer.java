@@ -131,25 +131,6 @@ public class RobotContainer {
         .onFalse(orca.commandWantedState(WantedState.IDLE));
 
     driverController
-        .a()
-        .onTrue(
-            Commands.runEnd(
-                    () -> orca.setWantedState(WantedState.HOME_INTAKE),
-                    () -> orca.setWantedState(WantedState.IDLE))
-                .until(
-                    () ->
-                        intake.isIntakeHomed()
-                            && intake.getWantedState() == Intake.WantedState.HOME));
-
-    driverController
-        .b()
-        .onTrue(
-            Commands.runEnd(
-                    () -> orca.setWantedState(WantedState.HOME_ARM),
-                    () -> orca.setWantedState(WantedState.IDLE))
-                .until(() -> arm.isHomed() && arm.getWantedState() == Arm.WantedState.HOME));
-
-    driverController
         .leftTrigger()
         .onTrue(orca.toggleWantedStates(WantedState.INTAKE, WantedState.RETRACT));
 
@@ -162,13 +143,27 @@ public class RobotContainer {
     driverController
         .rightTrigger(0.25)
         .and(() -> intake.getWantedState() == Intake.WantedState.RETRACT)
-        .and(() -> intake.nearSetpoint())
+        .and(() -> intake.atSetpoint())
         .onTrue(orca.commandWantedState(WantedState.OUTTAKE))
         .onFalse(orca.commandWantedState(WantedState.IDLE));
 
     driverController
-        .leftBumper()
-        .onTrue(orca.toggleWantedStates(WantedState.GRAB, WantedState.IDLE));
+        .back()
+        .onTrue(
+            Commands.sequence(
+                orca.runEnd(
+                    WantedState.HOME_INTAKE,
+                    WantedState.IDLE,
+                    () -> intake.homed() && intake.getWantedState() == Intake.WantedState.HOME),
+                orca.runEnd(
+                    WantedState.HOME_ELEVATOR,
+                    WantedState.IDLE,
+                    () ->
+                        elevator.homed() && elevator.getWantedState() == Elevator.WantedState.HOME),
+                orca.runEnd(
+                    WantedState.HOME_ARM_SEQUENCE,
+                    WantedState.IDLE,
+                    () -> arm.homed() && arm.getWantedState() == Arm.WantedState.HOME)));
   }
 
   public Command getAutonomousCommand() {

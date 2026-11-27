@@ -36,6 +36,8 @@ public interface ElevatorIO extends LoggedIO {
     public Angle rotationalPosition = Rotations.zero();
     public AngularVelocity rotationalVelocity = RotationsPerSecond.zero();
 
+    public LinearVelocity targetLinearVelocity = MetersPerSecond.zero();
+
     public Distance linearPosition = Meters.zero();
     public LinearVelocity linearVelocity = MetersPerSecond.zero();
   }
@@ -46,7 +48,7 @@ public interface ElevatorIO extends LoggedIO {
 
   boolean home();
 
-  boolean nearSetpoint();
+  boolean atSetpoint();
 
   void zero();
 }

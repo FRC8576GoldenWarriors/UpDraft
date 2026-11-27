@@ -6,6 +6,7 @@ import static edu.wpi.first.units.Units.RotationsPerSecond;
 import static edu.wpi.first.units.Units.Volts;
 
 import com.ctre.phoenix6.configs.CurrentLimitsConfigs;
+import com.ctre.phoenix6.configs.FeedbackConfigs;
 import com.ctre.phoenix6.configs.MotorOutputConfigs;
 import com.ctre.phoenix6.configs.TalonFXConfiguration;
 import com.ctre.phoenix6.configs.VoltageConfigs;
@@ -50,11 +51,11 @@ public class ClawConstants {
   public static final double PICKUP_FLOOR_ALAGE_DUTY_CYCLE = 0;
   public static final double PICKUP_REEF_ALAGE_DUTY_CYCLE = 0;
 
-  public static final double ROLLER_SENSOR_TO_MECHANISM_RATION = (36 / 12) * (48 / 8);
+  public static final double ROLLER_SENSOR_TO_MECHANISM_RATIO = (44 / 12) * (44 / 8);
 
-  public static final Current ROLLER_CURRENT_DETECTION_LOWER_LIMIT = Amps.of(30);
-  public static final Current ROLLER_CURRENT_DETECTION_UPPER_LIMIT = Amps.of(80);
-  public static final AngularVelocity ROLLER_VELOCITY_UPPER_LIMIT = RotationsPerSecond.of(5);
+  public static final Current ROLLER_CURRENT_DETECTION_LOWER_LIMIT = Amps.of(15);
+  public static final Current ROLLER_CURRENT_DETECTION_UPPER_LIMIT = Amps.of(40);
+  public static final AngularVelocity ROLLER_VELOCITY_UPPER_LIMIT = RotationsPerSecond.of(2);
 
   public static final TalonFXConfiguration ROLLER_CONFIG =
       new TalonFXConfiguration()
@@ -71,5 +72,7 @@ public class ClawConstants {
           .withVoltage(
               new VoltageConfigs()
                   .withPeakForwardVoltage(PEAK_FORWARD_VOLTAGE)
-                  .withPeakReverseVoltage(PEAK_REVERSE_VOLTAGE));
+                  .withPeakReverseVoltage(PEAK_REVERSE_VOLTAGE))
+          .withFeedback(
+              new FeedbackConfigs().withSensorToMechanismRatio(ROLLER_SENSOR_TO_MECHANISM_RATIO));
 }

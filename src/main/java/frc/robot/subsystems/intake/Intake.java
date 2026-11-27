@@ -148,8 +148,8 @@ public class Intake extends IntakeStateMachine {
     }
   }
 
-  public boolean nearSetpoint() {
-    return io.nearSetpoint();
+  public boolean atSetpoint() {
+    return io.atSetpoint();
   }
 
   public void setWantedState(WantedState wantedState) {
@@ -160,7 +160,7 @@ public class Intake extends IntakeStateMachine {
     return this.wantedState;
   }
 
-  public boolean isIntakeHomed() {
+  public boolean homed() {
     return isHomed;
   }
 }

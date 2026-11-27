@@ -204,7 +204,7 @@ public class IntakeIOTalonFX implements IntakeIO {
   }
 
   @Override
-  public boolean nearSetpoint() {
+  public boolean atSetpoint() {
     return pivotPositionSignal.isNear(
         pivotPositionRequest.getPositionMeasure(), IntakeConstants.PIVOT_POSITION_TOLERANCE);
   }

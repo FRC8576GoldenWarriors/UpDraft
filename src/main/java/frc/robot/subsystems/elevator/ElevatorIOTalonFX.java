@@ -2,6 +2,7 @@ package frc.robot.subsystems.elevator;
 
 import static edu.wpi.first.units.Units.Hertz;
 import static edu.wpi.first.units.Units.Rotations;
+import static edu.wpi.first.units.Units.RotationsPerSecond;
 
 import com.ctre.phoenix6.BaseStatusSignal;
 import com.ctre.phoenix6.StatusSignal;
@@ -51,6 +52,7 @@ public class ElevatorIOTalonFX implements ElevatorIO {
 
   private final StatusSignal<Angle> rotationalPositionSignal;
   private final StatusSignal<AngularVelocity> rotationalVelocitySignal;
+  private final StatusSignal<Double> targetRotationalVelocitySignal;
 
   private final HashSet<StatusSignal<Current>> liftCurrentSignals = new HashSet<>();
 
@@ -112,6 +114,7 @@ public class ElevatorIOTalonFX implements ElevatorIO {
 
     rotationalPositionSignal = leftLiftMotor.getPosition();
     rotationalVelocitySignal = leftLiftMotor.getVelocity();
+    targetRotationalVelocitySignal = leftLiftMotor.getClosedLoopReferenceSlope();
 
     leftLiftMotor.optimizeBusUtilization(Hertz.zero());
     rightLiftMotor.optimizeBusUtilization(Hertz.zero());
@@ -125,7 +128,8 @@ public class ElevatorIOTalonFX implements ElevatorIO {
         rightMotorStatorCurrentSignal,
         rightMotorSupplyCurrentSignal,
         rotationalPositionSignal,
-        rotationalVelocitySignal);
+        rotationalVelocitySignal,
+        targetRotationalVelocitySignal);
 
     StatusSignalRefresher.getInstance()
         .addStatusSignals(
@@ -136,7 +140,8 @@ public class ElevatorIOTalonFX implements ElevatorIO {
             rightMotorStatorCurrentSignal,
             rightMotorSupplyCurrentSignal,
             rotationalPositionSignal,
-            rotationalVelocitySignal);
+            rotationalVelocitySignal,
+            targetRotationalVelocitySignal);
 
     leftLiftMotor.getConfigurator().apply(ElevatorConstants.LEFT_LIFT_CONFIG);
     rightLiftMotor.getConfigurator().apply(ElevatorConstants.RIGHT_LIFT_CONFIG);
@@ -161,6 +166,9 @@ public class ElevatorIOTalonFX implements ElevatorIO {
 
     inputs.linearPosition = ElevatorConstants.angularToLinear(inputs.rotationalPosition);
     inputs.linearVelocity = ElevatorConstants.angularToLinear(inputs.rotationalVelocity);
+    inputs.targetLinearVelocity =
+        ElevatorConstants.angularToLinear(
+            RotationsPerSecond.of(targetRotationalVelocitySignal.getValue()));
   }
 
   @Override
@@ -196,7 +204,7 @@ public class ElevatorIOTalonFX implements ElevatorIO {
   }
 
   @Override
-  public boolean nearSetpoint() {
+  public boolean atSetpoint() {
     return rotationalPositionSignal.isNear(
         liftPositionRequest.getPositionMeasure(),
         ElevatorConstants.linearToAngular(ElevatorConstants.LIFT_POSITION_TOLERANCE));

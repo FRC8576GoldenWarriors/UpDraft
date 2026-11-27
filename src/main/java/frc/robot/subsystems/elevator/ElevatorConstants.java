@@ -1,6 +1,7 @@
 package frc.robot.subsystems.elevator;
 
 import static edu.wpi.first.units.Units.Amps;
+import static edu.wpi.first.units.Units.Centimeters;
 import static edu.wpi.first.units.Units.Hertz;
 import static edu.wpi.first.units.Units.Meters;
 import static edu.wpi.first.units.Units.MetersPerSecond;
@@ -48,8 +49,8 @@ public class ElevatorConstants {
   public static final double KP = 2.551;
   public static final double KI = 0.0;
   public static final double KD = 0.066;
-  public static final double KS = 0.0;
-  public static final double KG = 0.25;
+  public static final double KS = 0.53125;
+  public static final double KG = 0.28125;
   public static final double KV = 0.118;
   public static final double KA = 0.002;
 
@@ -68,9 +69,9 @@ public class ElevatorConstants {
       InvertedValue.CounterClockwise_Positive;
   public static final NeutralModeValue RIGHT_LIFT_NEUTRAL_MODE_VALUE = NeutralModeValue.Brake;
 
-  public static final AngularVelocity MOTION_MAGIC_ANGULAR_VELOCITY = RotationsPerSecond.of(88.013);
+  public static final AngularVelocity MOTION_MAGIC_ANGULAR_VELOCITY = RotationsPerSecond.of(53.07);
   public static final AngularAcceleration MOTION_MAGIC_ANGULAR_ACCELERATION =
-      RotationsPerSecondPerSecond.of(1056.125);
+      RotationsPerSecondPerSecond.of(10.487891181);
 
   public static final Frequency STATUS_SIGNAL_UPDATE_FREQUENCY = Hertz.of(50);
 
@@ -81,7 +82,7 @@ public class ElevatorConstants {
   public static final LinearVelocity LIFT_HOMING_VELOCITY = MetersPerSecond.of(0);
   public static final LinearVelocity LIFT_HOMING_VELOCITY_TOLERANCE = MetersPerSecond.of(0.05);
 
-  public static final Distance LIFT_POSITION_TOLERANCE = Meters.of(0.005);
+  public static final Distance LIFT_POSITION_TOLERANCE = Centimeters.of(2);
   public static final Distance PITCH_DIAMETER = Meters.of(0.057);
 
   public static final double LIFT_SENSOR_TO_MECHANISM_RATIO = (60 / 18);
@@ -91,7 +92,7 @@ public class ElevatorConstants {
 
   public static final Distance PICK_UP_CORAL_POSITION = Meters.of(0);
   public static final Distance STAND_BY_POSITION = Meters.of(0);
-  public static final Distance CORAL_L1_POSITION = Meters.of(0);
+  public static final Distance CORAL_L1_POSITION = Meters.of(0.5);
   public static final Distance CORAL_L2_POSITION = Meters.of(0);
   public static final Distance CORAL_L3_POSITION = Meters.of(0);
   public static final Distance CORAL_L4_POSITION = Meters.of(0);

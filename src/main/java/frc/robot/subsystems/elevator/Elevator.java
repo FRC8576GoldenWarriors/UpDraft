@@ -84,6 +84,7 @@ public class Elevator extends ElevatorStateMachine {
     recordWantedState(wantedState);
     recordSystemState(systemState);
     record("IsHomed", isHomed);
+    record("atSetpoint", atSetpoint());
 
     applyStates();
   }
@@ -208,7 +209,11 @@ public class Elevator extends ElevatorStateMachine {
     io.zero();
   }
 
-  public boolean isHomed() {
+  public boolean homed() {
     return isHomed;
+  }
+
+  public boolean atSetpoint() {
+    return io.atSetpoint();
   }
 }

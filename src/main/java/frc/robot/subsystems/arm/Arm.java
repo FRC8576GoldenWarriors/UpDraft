@@ -209,11 +209,11 @@ public class Arm extends ArmStateMachine {
     return wantedState;
   }
 
-  public boolean isHomed() {
+  public boolean homed() {
     return isHomed;
   }
 
-  public boolean nearSetpoint() {
-    return io.nearSetpoint();
+  public boolean atSetpoint() {
+    return io.atSetpoint();
   }
 }
