@@ -37,6 +37,7 @@ public interface ElevatorIO extends LoggedIO {
     public AngularVelocity rotationalVelocity = RotationsPerSecond.zero();
 
     public LinearVelocity targetLinearVelocity = MetersPerSecond.zero();
+    public Distance linearClosedLoopError = Meters.zero();
 
     public Distance linearPosition = Meters.zero();
     public LinearVelocity linearVelocity = MetersPerSecond.zero();

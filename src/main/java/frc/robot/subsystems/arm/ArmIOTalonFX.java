@@ -17,6 +17,7 @@ import edu.wpi.first.units.measure.Voltage;
 import edu.wpi.first.wpilibj.Alert;
 import edu.wpi.first.wpilibj.Alert.AlertType;
 import frc.robot.generated.TunerConstants;
+import frc.robot.subsystems.arm.Arm.WantedState;
 import frc.robot.util.StatusSignalRefresher;
 import frc.robot.util.alertmanager.AlertManager;
 import frc.robot.util.loggedtunable.LoggedTunablePIDFConstants;
@@ -43,26 +44,6 @@ public class ArmIOTalonFX implements ArmIO {
 
   public ArmIOTalonFX() {
     pivotTalonFX = new TalonFX(ArmConstants.PIVOT_MOTOR, TunerConstants.kCANBus);
-
-    // pivotLoggedTunablePIDFConstants =
-    //     new LoggedTunablePIDFConstants(
-    //         ArmConstants.PIVOT_TUNING_PATH,
-    //         ArmConstants.TUNING_MODE_ENABLED,
-    //         (values) -> {
-    //           pivotTalonFX
-    //               .getConfigurator()
-    //               .apply(
-    //                   ArmConstants.PIVOT_CONFIG
-    //                       .Slot0
-    //                       .withKP(values[0])
-    //                       .withKI(values[1])
-    //                       .withKD(values[2])
-    //                       .withKS(values[3])
-    //                       .withKG(values[4])
-    //                       .withKV(values[5])
-    //                       .withKA(values[6]));
-    //         },
-    //         PIDFConstants.toDoubleArray(ArmConstants.PIDF_CONSTANTS));
 
     pivotLoggedTunablePIDFConstants =
         new LoggedTunablePIDFConstants(
@@ -166,6 +147,12 @@ public class ArmIOTalonFX implements ArmIO {
 
   @Override
   public boolean atSetpoint() {
+    return pivotPositionSignal.isNear(
+        pivotPositionRequest.getPositionMeasure(), ArmConstants.PIVOT_POSITION_TOLERANCE);
+  }
+
+  @Override
+  public boolean atSetpoint(WantedState wantedState) {
     return pivotPositionSignal.isNear(
         pivotPositionRequest.getPositionMeasure(), ArmConstants.PIVOT_POSITION_TOLERANCE);
   }

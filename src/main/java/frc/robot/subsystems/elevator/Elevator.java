@@ -31,7 +31,7 @@ public class Elevator extends ElevatorStateMachine {
     ZERO
   }
 
-  private enum SystemState implements LoggedSystemState {
+  public enum SystemState implements LoggedSystemState {
     IDLING,
     PICKING_UP_CORAL,
     MOVING_TO_CORAL_L1,
@@ -105,7 +105,12 @@ public class Elevator extends ElevatorStateMachine {
       case ALGAE_LOLIPOP -> SystemState.MOVING_TO_ALGAE_LOLIPOP;
       case ALGAE_BARGE -> SystemState.MOVING_TO_ALGAE_BARGE;
       case ALGAE_PROCESSOR -> SystemState.MOVING_TO_ALGAE_PROCESSOR;
-      case HOME -> SystemState.HOMING;
+      case HOME -> {
+        if (systemState != SystemState.HOMING) {
+          isHomed = false;
+        }
+        yield SystemState.HOMING;
+      }
       case STANDBY -> SystemState.STANDING_BY;
       case POSITION_MANUALLY -> SystemState.POSITIONING_MANUALLY;
       case ZERO -> SystemState.ZEROING;
@@ -224,5 +229,9 @@ public class Elevator extends ElevatorStateMachine {
 
   public boolean atSetpoint() {
     return io.atSetpoint();
+  }
+
+  public boolean systemStateEquals(SystemState systemState) {
+    return this.systemState == systemState;
   }
 }

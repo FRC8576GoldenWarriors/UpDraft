@@ -40,7 +40,7 @@ public class Intake extends IntakeStateMachine {
     ZERO
   }
 
-  private enum SystemState implements LoggedSystemState {
+  public enum SystemState implements LoggedSystemState {
     IDLING,
     DEPLOYING,
     RETRACTING,
@@ -163,5 +163,9 @@ public class Intake extends IntakeStateMachine {
 
   public boolean homed() {
     return isHomed;
+  }
+
+  public boolean systemStateEquals(SystemState systemState) {
+    return this.systemState == systemState;
   }
 }

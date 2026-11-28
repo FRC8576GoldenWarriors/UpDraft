@@ -54,6 +54,7 @@ public class ElevatorIOTalonFX implements ElevatorIO {
   private final StatusSignal<Angle> rotationalPositionSignal;
   private final StatusSignal<AngularVelocity> rotationalVelocitySignal;
   private final StatusSignal<Double> targetRotationalVelocitySignal;
+  private final StatusSignal<Double> rotationalPositionError;
 
   private final HashSet<StatusSignal<Current>> liftCurrentSignals = new HashSet<>();
 
@@ -116,6 +117,7 @@ public class ElevatorIOTalonFX implements ElevatorIO {
     rotationalPositionSignal = leftLiftMotor.getPosition();
     rotationalVelocitySignal = leftLiftMotor.getVelocity();
     targetRotationalVelocitySignal = leftLiftMotor.getClosedLoopReferenceSlope();
+    rotationalPositionError = leftLiftMotor.getClosedLoopError();
 
     leftLiftMotor.optimizeBusUtilization(Hertz.zero());
     rightLiftMotor.optimizeBusUtilization(Hertz.zero());
@@ -130,7 +132,8 @@ public class ElevatorIOTalonFX implements ElevatorIO {
         rightMotorSupplyCurrentSignal,
         rotationalPositionSignal,
         rotationalVelocitySignal,
-        targetRotationalVelocitySignal);
+        targetRotationalVelocitySignal,
+        rotationalPositionError);
 
     StatusSignalRefresher.getInstance()
         .addStatusSignals(
@@ -142,7 +145,8 @@ public class ElevatorIOTalonFX implements ElevatorIO {
             rightMotorSupplyCurrentSignal,
             rotationalPositionSignal,
             rotationalVelocitySignal,
-            targetRotationalVelocitySignal);
+            targetRotationalVelocitySignal,
+            rotationalPositionError);
 
     leftLiftMotor.getConfigurator().apply(ElevatorConstants.LEFT_LIFT_CONFIG);
     rightLiftMotor.getConfigurator().apply(ElevatorConstants.RIGHT_LIFT_CONFIG);
@@ -170,6 +174,8 @@ public class ElevatorIOTalonFX implements ElevatorIO {
     inputs.targetLinearVelocity =
         ElevatorConstants.angularToLinear(
             RotationsPerSecond.of(targetRotationalVelocitySignal.getValue()));
+    inputs.linearClosedLoopError =
+        ElevatorConstants.angularToLinear(Rotations.of(rotationalPositionError.getValue()));
   }
 
   @Override

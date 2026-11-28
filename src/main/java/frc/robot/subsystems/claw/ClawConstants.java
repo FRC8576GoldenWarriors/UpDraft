@@ -44,7 +44,7 @@ public class ClawConstants {
 
   public static final Frequency STATUS_SIGNAL_UPDATE_FREQUENCY = Hertz.of(50);
 
-  public static final double SCORE_CORAL_DUTY_CYCLE = 0.25;
+  public static final double SCORE_CORAL_DUTY_CYCLE = -0.25;
   public static final double SCORE_BARGE_ALGAE_DUTY_CYCLE = 0;
   public static final double SCORE_PROCESSOR_ALGAE_DUTY_CYCLE = 0;
 
@@ -55,7 +55,7 @@ public class ClawConstants {
   public static final GearRatio ROLLER_SENSOR_TO_MECHANISM_RATIO =
       new GearRatio().withStage(12, 44).withStage(8, 44);
 
-  public static final Current ROLLER_CURRENT_DETECTION_LOWER_LIMIT = Amps.of(15);
+  public static final Current ROLLER_CURRENT_DETECTION_LOWER_LIMIT = Amps.of(25);
   public static final Current ROLLER_CURRENT_DETECTION_UPPER_LIMIT = Amps.of(40);
   public static final AngularVelocity ROLLER_VELOCITY_UPPER_LIMIT = RotationsPerSecond.of(2);
 

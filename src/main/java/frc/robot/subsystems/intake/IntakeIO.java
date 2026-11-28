@@ -35,6 +35,7 @@ public interface IntakeIO extends LoggedIO {
     public Voltage rollerVoltage = Volts.zero();
     public Current rollerStatorCurrent = Amps.zero();
     public Current rollerSupplyCurrent = Amps.zero();
+    public Angle pivotPositionClosedLoopError = Rotations.of(0);
   }
 
   default void setWantedPosition(Angle position) {}

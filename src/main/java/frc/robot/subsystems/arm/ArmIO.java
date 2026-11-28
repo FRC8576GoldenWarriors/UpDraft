@@ -9,6 +9,7 @@ import edu.wpi.first.units.measure.Angle;
 import edu.wpi.first.units.measure.AngularVelocity;
 import edu.wpi.first.units.measure.Current;
 import edu.wpi.first.units.measure.Voltage;
+import frc.robot.subsystems.arm.Arm.WantedState;
 import frc.robot.util.loggedimpl.LoggedIO;
 import org.littletonrobotics.junction.AutoLog;
 
@@ -36,6 +37,10 @@ public interface ArmIO extends LoggedIO {
   }
 
   default boolean atSetpoint() {
+    return false;
+  }
+
+  default boolean atSetpoint(WantedState wantedState) {
     return false;
   }
 }

@@ -39,7 +39,7 @@ public class Arm extends ArmStateMachine {
     ZERO
   }
 
-  private enum SystemState implements LoggedSystemState {
+  public enum SystemState implements LoggedSystemState {
     IDLING,
     PICKING_UP_CORAL,
     HOLDING_CORAL,
@@ -233,5 +233,9 @@ public class Arm extends ArmStateMachine {
 
   public boolean atSetpoint() {
     return io.atSetpoint();
+  }
+
+  public boolean systemStateEquals(SystemState systemState) {
+    return this.systemState == systemState;
   }
 }

@@ -55,6 +55,7 @@ public class IntakeIOTalonFX implements IntakeIO {
   private final StatusSignal<Voltage> rollerVoltageSignal;
   private final StatusSignal<Current> rollerStatorCurrentSignal;
   private final StatusSignal<Current> rollerSupplyCurrentSignal;
+  private final StatusSignal<Double> pivotPositionClosedLoopError;
 
   private final HashSet<StatusSignal<Current>> intakeCurrentSignals = new HashSet<>();
 
@@ -96,6 +97,7 @@ public class IntakeIOTalonFX implements IntakeIO {
     pivotVoltageSignal = pivotTalonFX.getMotorVoltage();
     pivotStatorCurrentSignal = pivotTalonFX.getStatorCurrent();
     pivotSupplyCurrentSignal = pivotTalonFX.getSupplyCurrent();
+    pivotPositionClosedLoopError = pivotTalonFX.getClosedLoopError();
     intakeCurrentSignals.add(pivotSupplyCurrentSignal);
 
     pivotPositionSetpointSignal = pivotTalonFX.getClosedLoopReference();
@@ -130,7 +132,8 @@ public class IntakeIOTalonFX implements IntakeIO {
         rollerStatorCurrentSignal,
         rollerSupplyCurrentSignal,
         pivotPositionSetpointSignal,
-        pivotVelocitySetpointSignal);
+        pivotVelocitySetpointSignal,
+        pivotPositionClosedLoopError);
 
     StatusSignalRefresher.getInstance()
         .addStatusSignals(
@@ -144,7 +147,8 @@ public class IntakeIOTalonFX implements IntakeIO {
             rollerStatorCurrentSignal,
             rollerSupplyCurrentSignal,
             pivotPositionSetpointSignal,
-            pivotVelocitySetpointSignal);
+            pivotVelocitySetpointSignal,
+            pivotPositionClosedLoopError);
 
     pivotTalonFX.optimizeBusUtilization(Hertz.zero());
     rollerTalonFX.optimizeBusUtilization(Hertz.zero());
@@ -170,6 +174,7 @@ public class IntakeIOTalonFX implements IntakeIO {
     inputs.rollerVoltage = rollerVoltageSignal.getValue();
     inputs.rollerStatorCurrent = rollerStatorCurrentSignal.getValue();
     inputs.rollerSupplyCurrent = rollerSupplyCurrentSignal.getValue();
+    inputs.pivotPositionClosedLoopError = Rotations.of(pivotPositionClosedLoopError.getValue());
   }
 
   @Override

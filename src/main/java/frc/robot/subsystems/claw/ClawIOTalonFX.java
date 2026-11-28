@@ -16,6 +16,7 @@ import edu.wpi.first.units.measure.Voltage;
 import edu.wpi.first.wpilibj.Alert;
 import edu.wpi.first.wpilibj.Alert.AlertType;
 import edu.wpi.first.wpilibj.DigitalInput;
+import edu.wpi.first.wpilibj.DriverStation;
 import frc.robot.generated.TunerConstants;
 import frc.robot.util.StatusSignalRefresher;
 import frc.robot.util.alertmanager.AlertManager;
@@ -99,6 +100,8 @@ public class ClawIOTalonFX implements ClawIO {
               && inputs.rollerStatorCurrent.lt(ClawConstants.ROLLER_CURRENT_DETECTION_UPPER_LIMIT)
               && inputs.rollerVelocity.lt(ClawConstants.ROLLER_VELOCITY_UPPER_LIMIT);
     }
+
+    if (DriverStation.isDisabled()) hasCoralEmpirical = false;
 
     inputs.digitalInputCoral = hasCoralEmpirical;
   }

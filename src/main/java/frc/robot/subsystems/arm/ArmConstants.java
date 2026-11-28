@@ -76,21 +76,21 @@ public class ArmConstants {
   public static final Angle PIVOT_EXPECTED_HOMING_ZERO = Rotations.of(-0.227295);
   public static final Angle PIVOT_MIN_ANGLE = Rotations.of(-0.227295);
 
-  public static final Angle PICKUP_CORAL_POSITION = Rotations.of(0);
-  public static final Angle HOLDING_CORAL_POSITION = Rotations.of(0);
-  public static final Angle CORAL_L1_POSITION = Rotations.of(0.125);
-  public static final Angle CORAL_L2_POSITION = Rotations.of(0);
-  public static final Angle CORAL_L3_POSITION = Rotations.of(0);
-  public static final Angle CORAL_L4_POSITION = Rotations.of(0);
+  public static final Angle PICKUP_CORAL_POSITION = Rotations.of(-0.211426);
+  public static final Angle HOLDING_CORAL_POSITION = Rotations.of(-0.174805);
+  public static final Angle CORAL_L1_POSITION = Rotations.of(-0.079102);
+  public static final Angle CORAL_L2_POSITION = Rotations.of(0.120605);
+  public static final Angle CORAL_L3_POSITION = Rotations.of(0.120605);
+  public static final Angle CORAL_L4_POSITION = Rotations.of(0.093994);
 
-  public static final Angle ALGAE_L1_POSITION = Rotations.of(0.288);
-  public static final Angle ALGAE_L2_POSITION = Rotations.of(0.125);
-  public static final Angle ALGAE_FLOOR_POSITION = Rotations.of(0);
-  public static final Angle ALGAE_LOLIPOP_POSITION = Rotations.of(0);
-  public static final Angle ALGAE_PROCESSOR_POSITION = Rotations.of(0);
+  public static final Angle ALGAE_L1_POSITION = Rotations.of(0.034668);
+  public static final Angle ALGAE_L2_POSITION = Rotations.of(0.034668);
+  public static final Angle ALGAE_FLOOR_POSITION = Rotations.of(-0.095459);
+  public static final Angle ALGAE_LOLIPOP_POSITION = Rotations.of(-0.005127);
+  public static final Angle ALGAE_PROCESSOR_POSITION = Rotations.of(-0.061523);
 
-  public static final Angle ALGAE_BARGE_POSITION = Rotations.of(0);
-  public static final Angle STANDBY_POSITION = Rotations.of(0);
+  public static final Angle ALGAE_BARGE_POSITION = Rotations.of(0.37207);
+  public static final Angle STANDBY_POSITION = Rotations.of(-0.211426);
 
   public static final TalonFXConfiguration PIVOT_CONFIG =
       new TalonFXConfiguration()

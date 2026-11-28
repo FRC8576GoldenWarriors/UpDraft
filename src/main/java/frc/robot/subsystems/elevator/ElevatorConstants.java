@@ -36,7 +36,7 @@ import frc.robot.util.GearRatio;
 import frc.robot.util.PIDFConstants;
 
 public class ElevatorConstants {
-  public static final String LOG_PATH = "Elevator";
+  public static final String LOG_PATH = "Elevator/";
   public static final String LIFT_TUNING_PATH = "Lift";
   public static final boolean TUNING_MODE_ENABLED = true;
 
@@ -47,11 +47,11 @@ public class ElevatorConstants {
   public static final StaticFeedforwardSignValue STATIC_FEEDFORWARD_SIGN_VALUE =
       StaticFeedforwardSignValue.UseVelocitySign;
 
-  public static final double KP = 2.551;
+  public static final double KP = 18;
   public static final double KI = 0.0;
-  public static final double KD = 0.066;
+  public static final double KD = 0.08;
   public static final double KS = 0.53125;
-  public static final double KG = 0.28125;
+  public static final double KG = 0.5;
   public static final double KV = 0.118;
   public static final double KA = 0.002;
 
@@ -70,9 +70,9 @@ public class ElevatorConstants {
       InvertedValue.CounterClockwise_Positive;
   public static final NeutralModeValue RIGHT_LIFT_NEUTRAL_MODE_VALUE = NeutralModeValue.Brake;
 
-  public static final AngularVelocity MOTION_MAGIC_ANGULAR_VELOCITY = RotationsPerSecond.of(53.07);
+  public static final AngularVelocity MOTION_MAGIC_ANGULAR_VELOCITY = RotationsPerSecond.of(88.013);
   public static final AngularAcceleration MOTION_MAGIC_ANGULAR_ACCELERATION =
-      RotationsPerSecondPerSecond.of(10.487891181);
+      RotationsPerSecondPerSecond.of(1056.125);
 
   public static final Frequency STATUS_SIGNAL_UPDATE_FREQUENCY = Hertz.of(50);
 
@@ -91,18 +91,18 @@ public class ElevatorConstants {
   private static final Dimensionless LINEAR_TO_ANGULAR =
       Value.one().div(Value.of(Math.PI * PITCH_DIAMETER.in(Meters)));
 
-  public static final Distance PICK_UP_CORAL_POSITION = Meters.of(0);
-  public static final Distance STAND_BY_POSITION = Meters.of(0);
-  public static final Distance CORAL_L1_POSITION = Meters.of(0.5);
-  public static final Distance CORAL_L2_POSITION = Meters.of(0);
-  public static final Distance CORAL_L3_POSITION = Meters.of(0);
-  public static final Distance CORAL_L4_POSITION = Meters.of(0);
-  public static final Distance ALGAE_L1_POSITION = Meters.of(0);
-  public static final Distance ALGAE_L2_POSITION = Meters.of(0);
-  public static final Distance ALGAE_FLOOR_POSITION = Meters.of(0);
-  public static final Distance ALGAE_LOLIPOP_POSITION = Meters.of(0);
-  public static final Distance ALGAE_BARGE_POSITION = Meters.of(0);
-  public static final Distance ALGAE_PROCESSOR_POSITION = Meters.of(0);
+  public static final Distance PICK_UP_CORAL_POSITION = Meters.of(0.005465);
+  public static final Distance STAND_BY_POSITION = Meters.of(0.064572);
+  public static final Distance CORAL_L1_POSITION = Meters.of(0.194591);
+  public static final Distance CORAL_L2_POSITION = Meters.of(0.094913);
+  public static final Distance CORAL_L3_POSITION = Meters.of(0.553213);
+  public static final Distance CORAL_L4_POSITION = Meters.of(1.115083);
+  public static final Distance ALGAE_L1_POSITION = Meters.of(0.420222);
+  public static final Distance ALGAE_L2_POSITION = Meters.of(0.894829);
+  public static final Distance ALGAE_FLOOR_POSITION = Meters.of(0.003454);
+  public static final Distance ALGAE_LOLIPOP_POSITION = Meters.of(0.003629);
+  public static final Distance ALGAE_BARGE_POSITION = Meters.of(1.115083);
+  public static final Distance ALGAE_PROCESSOR_POSITION = Meters.of(0.003629);
 
   public static final TalonFXConfiguration LEFT_LIFT_CONFIG =
       new TalonFXConfiguration()

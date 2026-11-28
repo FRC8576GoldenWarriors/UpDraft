@@ -240,7 +240,9 @@ public class Orca extends LoggedSubsystem {
         Intake.WantedState.RETRACT,
         Transport.WantedState.IDLE,
         Arm.WantedState.PICKUP_CORAL,
-        (arm.atSetpoint()) ? Elevator.WantedState.PICKUP_CORAL : Elevator.WantedState.STANDBY,
+        (arm.systemStateEquals(Arm.SystemState.PICKING_UP_CORAL) && arm.atSetpoint())
+            ? Elevator.WantedState.PICKUP_CORAL
+            : Elevator.WantedState.STANDBY,
         Claw.WantedState.PICKUP_CORAL);
     if (claw.getCoralDetected()) setWantedState(WantedState.HOLD_CORAL);
   }
@@ -250,9 +252,11 @@ public class Orca extends LoggedSubsystem {
         Swerve.WantedState.TELEOP,
         Intake.WantedState.RETRACT,
         Transport.WantedState.IDLE,
-        (elevator.atSetpoint()) ? Arm.WantedState.HOLD_CORAL : Arm.WantedState.PICKUP_CORAL,
+        (elevator.systemStateEquals(Elevator.SystemState.STANDING_BY) && elevator.atSetpoint())
+            ? Arm.WantedState.HOLD_CORAL
+            : Arm.WantedState.PICKUP_CORAL,
         Elevator.WantedState.STANDBY,
-        Claw.WantedState.PICKUP_CORAL);
+        Claw.WantedState.IDLE);
   }
 
   private void scoringAlgaeBarge() {
@@ -282,7 +286,7 @@ public class Orca extends LoggedSubsystem {
         Transport.WantedState.IDLE,
         Arm.WantedState.CORAL_L1,
         Elevator.WantedState.CORAL_L1,
-        Claw.WantedState.SCORE_CORAL);
+        Claw.WantedState.IDLE);
   }
 
   private void scoringCoralL2() {
@@ -292,7 +296,7 @@ public class Orca extends LoggedSubsystem {
         Transport.WantedState.IDLE,
         Arm.WantedState.CORAL_L2,
         Elevator.WantedState.CORAL_L2,
-        Claw.WantedState.SCORE_CORAL);
+        Claw.WantedState.IDLE);
   }
 
   private void scoringCoralL3() {
@@ -302,7 +306,7 @@ public class Orca extends LoggedSubsystem {
         Transport.WantedState.IDLE,
         Arm.WantedState.CORAL_L3,
         Elevator.WantedState.CORAL_L3,
-        Claw.WantedState.SCORE_CORAL);
+        Claw.WantedState.IDLE);
   }
 
   private void scoringCoralL4() {
@@ -312,7 +316,7 @@ public class Orca extends LoggedSubsystem {
         Transport.WantedState.IDLE,
         Arm.WantedState.CORAL_L4,
         Elevator.WantedState.CORAL_L4,
-        Claw.WantedState.SCORE_CORAL);
+        Claw.WantedState.IDLE);
   }
 
   private void teleop() {
@@ -366,7 +370,7 @@ public class Orca extends LoggedSubsystem {
         Arm.WantedState.IDLE,
         Elevator.WantedState.STANDBY,
         Claw.WantedState.IDLE);
-    if (elevator.atSetpoint())
+    if (elevator.systemStateEquals(Elevator.SystemState.STANDING_BY) && elevator.atSetpoint())
       setRobotWantedStates(
           Swerve.WantedState.IDLE,
           Intake.WantedState.IDLE,
@@ -408,11 +412,11 @@ public class Orca extends LoggedSubsystem {
   }
 
   public Command commandWantedState(WantedState state) {
-    return Commands.runOnce(() -> setWantedState(state)).withName(state.toString());
+    return commandWantedState(state, state.toString());
   }
 
   public Command commandWantedState(WantedState state, String commandName) {
-    return Commands.runOnce(() -> setWantedState(state)).withName(commandName);
+    return Commands.runOnce(() -> setWantedState(state), this).withName(commandName);
   }
 
   public Command toggleWantedStates(WantedState firstToggleFirst, WantedState secondToggleSecond) {
@@ -424,8 +428,9 @@ public class Orca extends LoggedSubsystem {
   }
 
   public Command runEnd(WantedState runState, WantedState endState, BooleanSupplier endCondition) {
-    return Commands.runEnd(() -> setWantedState(runState), () -> setWantedState(endState))
-        .until(endCondition);
+    return Commands.runEnd(() -> setWantedState(runState), () -> setWantedState(endState), this)
+        .until(endCondition)
+        .withName("Run " + runState.toString() + " end " + endState.toString());
   }
 
   public WantedState getWantedState() {

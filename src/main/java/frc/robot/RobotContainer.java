@@ -125,20 +125,76 @@ public class RobotContainer {
 
   private void configureOrcaBindings() {
 
+    // driverController
+    //     .povDown()
+    //     .onTrue(orca.commandWantedState(WantedState.ZERO))
+    //     .onFalse(orca.commandWantedState(WantedState.IDLE));
+
     driverController
         .povDown()
-        .onTrue(orca.commandWantedState(WantedState.ZERO))
-        .onFalse(orca.commandWantedState(WantedState.IDLE));
+        .onTrue(
+            orca.runEnd(
+                WantedState.HOME_ELEVATOR,
+                WantedState.IDLE,
+                () -> elevator.homed() && elevator.getWantedState() == Elevator.WantedState.HOME));
+    driverController
+        .povRight()
+        .onTrue(
+            orca.runEnd(
+                WantedState.HOME_INTAKE,
+                WantedState.IDLE,
+                () -> intake.homed() && intake.getWantedState() == Intake.WantedState.HOME));
+    driverController
+        .povLeft()
+        .onTrue(
+            orca.runEnd(
+                WantedState.HOME_ARM,
+                WantedState.IDLE,
+                () -> arm.homed() && arm.getWantedState() == Arm.WantedState.HOME));
 
     driverController
         .leftTrigger()
         .onTrue(orca.toggleWantedStates(WantedState.INTAKE, WantedState.RETRACT));
 
-    // driverController
-    //     .leftTrigger()
-    //     .and(() -> orca.stateEquals(WantedState.INTAKE))
-    //     .onTrue(orca.commandWantedState(WantedState.RETRACT));
-    // .onFalse(orca.commandWantedState(WantedState.RETRACT)));
+    driverController
+        .leftBumper()
+        .negate()
+        .and(driverController.a())
+        .onTrue(orca.commandWantedState(WantedState.SCORE_CORAL_L4));
+    driverController
+        .leftBumper()
+        .negate()
+        .and(driverController.b())
+        .onTrue(orca.commandWantedState(WantedState.SCORE_CORAL_L3));
+    driverController
+        .leftBumper()
+        .negate()
+        .and(driverController.y())
+        .onTrue(orca.commandWantedState(WantedState.SCORE_CORAL_L2));
+    driverController
+        .leftBumper()
+        .negate()
+        .and(driverController.x())
+        .onTrue(orca.commandWantedState(WantedState.SCORE_CORAL_L1));
+
+    driverController
+        .leftBumper()
+        .and(driverController.a())
+        .onTrue(orca.commandWantedState(WantedState.PICKUP_ALGAE_FLOOR));
+    driverController
+        .leftBumper()
+        .and(driverController.b())
+        .onTrue(orca.commandWantedState(WantedState.PICKUP_ALGAE_LOLIPOP));
+    driverController
+        .leftBumper()
+        .and(driverController.y())
+        .onTrue(orca.commandWantedState(WantedState.PICKUP_ALGAE_L1));
+    driverController
+        .leftBumper()
+        .and(driverController.x())
+        .onTrue(orca.commandWantedState(WantedState.PICKUP_ALGAE_L2));
+
+    // driverController.b().onTrue(orca.commandWantedState(WantedState.IDLE));
 
     driverController
         .rightTrigger(0.25)
