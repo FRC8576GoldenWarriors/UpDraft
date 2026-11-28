@@ -97,6 +97,7 @@ public class ElevatorConstants {
   public static final Distance CORAL_L2_POSITION = Meters.of(0.094913);
   public static final Distance CORAL_L3_POSITION = Meters.of(0.553213);
   public static final Distance CORAL_L4_POSITION = Meters.of(1.115083);
+  public static final Distance CORAL_DUNK_DISTANCE = Meters.of(0.05);
   public static final Distance ALGAE_L1_POSITION = Meters.of(0.420222);
   public static final Distance ALGAE_L2_POSITION = Meters.of(0.894829);
   public static final Distance ALGAE_FLOOR_POSITION = Meters.of(0.003454);

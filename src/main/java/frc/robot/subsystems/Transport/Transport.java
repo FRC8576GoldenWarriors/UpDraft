@@ -49,6 +49,7 @@ public class Transport extends TransportStateMachine {
     recordWantedState(wantedState);
     recordSystemState(systemState);
     record("IsHomed", isHomed);
+    record("jammed", jammed());
 
     applyStates();
   }
@@ -82,6 +83,13 @@ public class Transport extends TransportStateMachine {
   @Override
   protected void idling() {
     io.idle();
+  }
+
+  public boolean jammed() {
+    return (inputs.transportMotorLeftStatorCurrent.gt(TransportConstants.JAMMING_THRESHOLD_CURRENT)
+            && inputs.transportAngularVelocityLeft.lt(TransportConstants.JAMMING_THRESHOLD_VELOCITY))
+        || (inputs.transportMotorRightStatorCurrent.gt(TransportConstants.JAMMING_THRESHOLD_CURRENT)
+            && inputs.transportAngularVelocityRight.lt(TransportConstants.JAMMING_THRESHOLD_VELOCITY));
   }
 
   @Override

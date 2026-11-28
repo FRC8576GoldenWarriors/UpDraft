@@ -6,6 +6,8 @@ package frc.robot.subsystems.elevator;
 
 import static edu.wpi.first.units.Units.Meters;
 
+import edu.wpi.first.units.measure.Distance;
+import frc.robot.util.UnitUtil;
 import frc.robot.util.loggedimpl.LoggedSystemState;
 import frc.robot.util.loggedimpl.LoggedWantedState;
 import frc.robot.util.loggedtunable.LoggedTunableDouble;
@@ -19,6 +21,7 @@ public class Elevator extends ElevatorStateMachine {
     CORAL_L2,
     CORAL_L3,
     CORAL_L4,
+    CORAL_DUNK,
     ALGAE_L1,
     ALGAE_L2,
     ALGAE_FLOOR,
@@ -38,6 +41,7 @@ public class Elevator extends ElevatorStateMachine {
     MOVING_TO_CORAL_L2,
     MOVING_TO_CORAL_L3,
     MOVING_TO_CORAL_L4,
+    DUNKING_CORAL,
     MOVING_TO_ALGAE_L1,
     MOVING_TO_ALGAE_L2,
     MOVING_TO_ALGAE_FLOOR,
@@ -59,6 +63,7 @@ public class Elevator extends ElevatorStateMachine {
   private final LoggedTunableDouble manualPositionSetpoint;
 
   private boolean isHomed = false;
+  private Distance heightToDunkFrom = Meters.zero();
 
   public Elevator(ElevatorIO io) {
     super(ElevatorConstants.LOG_PATH, io.getCurrentSignals());
@@ -99,6 +104,7 @@ public class Elevator extends ElevatorStateMachine {
       case CORAL_L2 -> SystemState.MOVING_TO_CORAL_L2;
       case CORAL_L3 -> SystemState.MOVING_TO_CORAL_L3;
       case CORAL_L4 -> SystemState.MOVING_TO_CORAL_L4;
+      case CORAL_DUNK -> SystemState.DUNKING_CORAL;
       case ALGAE_L1 -> SystemState.MOVING_TO_ALGAE_L1;
       case ALGAE_L2 -> SystemState.MOVING_TO_ALGAE_L2;
       case ALGAE_FLOOR -> SystemState.MOVING_TO_ALGAE_FLOOR;
@@ -126,6 +132,7 @@ public class Elevator extends ElevatorStateMachine {
       case MOVING_TO_CORAL_L2 -> movingToCoralL2();
       case MOVING_TO_CORAL_L3 -> movingToCoralL3();
       case MOVING_TO_CORAL_L4 -> movingToCoralL4();
+      case DUNKING_CORAL -> dunkingCoral();
       case MOVING_TO_ALGAE_L1 -> movingToAlgaeL1();
       case MOVING_TO_ALGAE_L2 -> movingToAlgaeL2();
       case MOVING_TO_ALGAE_FLOOR -> movingToAlgaeFloor();
@@ -157,22 +164,35 @@ public class Elevator extends ElevatorStateMachine {
 
   @Override
   protected void movingToCoralL1() {
+    heightToDunkFrom = ElevatorConstants.CORAL_L1_POSITION;
     io.setWantedPosition(ElevatorConstants.CORAL_L1_POSITION);
   }
 
   @Override
   protected void movingToCoralL2() {
+    heightToDunkFrom = ElevatorConstants.CORAL_L2_POSITION;
     io.setWantedPosition(ElevatorConstants.CORAL_L2_POSITION);
   }
 
   @Override
   protected void movingToCoralL3() {
+    heightToDunkFrom = ElevatorConstants.CORAL_L3_POSITION;
     io.setWantedPosition(ElevatorConstants.CORAL_L3_POSITION);
   }
 
   @Override
   protected void movingToCoralL4() {
+    heightToDunkFrom = ElevatorConstants.CORAL_L4_POSITION;
     io.setWantedPosition(ElevatorConstants.CORAL_L4_POSITION);
+  }
+
+  @Override
+  protected void dunkingCoral() {
+    io.setWantedPosition(
+        UnitUtil.clamp(
+            heightToDunkFrom.minus(ElevatorConstants.CORAL_DUNK_DISTANCE),
+            Meters.zero(),
+            ElevatorConstants.ALGAE_BARGE_POSITION));
   }
 
   @Override

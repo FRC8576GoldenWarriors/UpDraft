@@ -5,6 +5,7 @@
 package frc.robot.subsystems.orca;
 
 import edu.wpi.first.wpilibj2.command.Command;
+import edu.wpi.first.wpilibj2.command.Command.InterruptionBehavior;
 import edu.wpi.first.wpilibj2.command.Commands;
 import frc.robot.RobotContainer;
 import frc.robot.subsystems.arm.Arm;
@@ -48,6 +49,7 @@ public class Orca extends LoggedSubsystem {
 
     ZERO,
     INTAKE,
+    UNJAM,
     RETRACT,
     OUTTAKE,
 
@@ -57,6 +59,7 @@ public class Orca extends LoggedSubsystem {
     SCORE_CORAL_L2,
     SCORE_CORAL_L3,
     SCORE_CORAL_L4,
+    DUNK_CORAL,
 
     PICKUP_ALGAE_FLOOR,
     PICKUP_ALGAE_LOLIPOP,
@@ -82,6 +85,7 @@ public class Orca extends LoggedSubsystem {
 
     ZEROING,
     INTAKING,
+    UNJAMING,
     RETRACTING,
     OUTTAKING,
 
@@ -91,6 +95,7 @@ public class Orca extends LoggedSubsystem {
     SCORING_CORAL_L2,
     SCORING_CORAL_L3,
     SCORING_CORAL_L4,
+    DUNKING_CORAL,
 
     PICKING_UP_ALGAE_FLOOR,
     PICKING_UP_ALGAE_LOLIPOP,
@@ -141,6 +146,7 @@ public class Orca extends LoggedSubsystem {
       case HOME_ARM -> SystemState.HOMING_ARM;
       case ZERO -> SystemState.ZEROING;
       case INTAKE -> SystemState.INTAKING;
+      case UNJAM -> SystemState.UNJAMING;
       case RETRACT -> SystemState.RETRACTING;
       case OUTTAKE -> SystemState.OUTTAKING;
       case HOME_ELEVATOR -> SystemState.HOMING_ELEVATOR;
@@ -151,6 +157,7 @@ public class Orca extends LoggedSubsystem {
       case SCORE_CORAL_L2 -> SystemState.SCORING_CORAL_L2;
       case SCORE_CORAL_L3 -> SystemState.SCORING_CORAL_L3;
       case SCORE_CORAL_L4 -> SystemState.SCORING_CORAL_L4;
+      case DUNK_CORAL -> SystemState.DUNKING_CORAL;
       case PICKUP_ALGAE_FLOOR -> SystemState.PICKING_UP_ALGAE_FLOOR;
       case PICKUP_ALGAE_LOLIPOP -> SystemState.PICKING_UP_ALGAE_LOLIPOP;
       case PICKUP_ALGAE_L1 -> SystemState.PICKING_UP_ALGAE_L1;
@@ -174,6 +181,7 @@ public class Orca extends LoggedSubsystem {
       case HOMING_ARM -> homingArm();
       case ZEROING -> zeroing();
       case INTAKING -> intaking();
+      case UNJAMING -> unjaming();
       case RETRACTING -> retracting();
       case OUTTAKING -> outtaking();
       case HOMING_ELEVATOR -> homingElevator();
@@ -189,6 +197,7 @@ public class Orca extends LoggedSubsystem {
       case SCORING_CORAL_L2 -> scoringCoralL2();
       case SCORING_CORAL_L3 -> scoringCoralL3();
       case SCORING_CORAL_L4 -> scoringCoralL4();
+      case DUNKING_CORAL -> dunkingCoral();
       case HOLDING_CORAL -> holdingCoral();
       default -> idling();
     }
@@ -200,7 +209,9 @@ public class Orca extends LoggedSubsystem {
         Intake.WantedState.RETRACT,
         Transport.WantedState.IDLE,
         Arm.WantedState.ALGAE_FLOOR,
-        Elevator.WantedState.ALGAE_FLOOR,
+        (arm.systemStateEquals(Arm.SystemState.MOVING_TO_ALGAE_FLOOR) && arm.atSetpoint())
+            ? Elevator.WantedState.ALGAE_FLOOR
+            : Elevator.WantedState.STANDBY,
         Claw.WantedState.PICKUP_FLOOR_ALGAE);
   }
 
@@ -264,7 +275,10 @@ public class Orca extends LoggedSubsystem {
         Swerve.WantedState.TELEOP,
         Intake.WantedState.RETRACT,
         Transport.WantedState.IDLE,
-        Arm.WantedState.ALGAE_BARGE,
+        (elevator.systemStateEquals(Elevator.SystemState.MOVING_TO_ALGAE_BARGE)
+                && elevator.atSetpoint())
+            ? Arm.WantedState.ALGAE_BARGE
+            : Arm.WantedState.IDLE,
         Elevator.WantedState.ALGAE_BARGE,
         Claw.WantedState.SCORE_BARGE_ALGAE);
   }
@@ -316,6 +330,16 @@ public class Orca extends LoggedSubsystem {
         Transport.WantedState.IDLE,
         Arm.WantedState.CORAL_L4,
         Elevator.WantedState.CORAL_L4,
+        Claw.WantedState.IDLE);
+  }
+
+  private void dunkingCoral() {
+    setRobotWantedStates(
+        Swerve.WantedState.TELEOP,
+        Intake.WantedState.RETRACT,
+        Transport.WantedState.IDLE,
+        arm.getWantedState(),
+        Elevator.WantedState.CORAL_DUNK,
         Claw.WantedState.IDLE);
   }
 
@@ -395,6 +419,11 @@ public class Orca extends LoggedSubsystem {
     if (cradle.isHoldingFully()) setWantedState(WantedState.PICKUP_CORAL);
   }
 
+  private void unjaming() {
+    intake.setWantedState(Intake.WantedState.INTAKE);
+    transport.setWantedState(Transport.WantedState.TRANSPORT_OUT);
+  }
+
   private void retracting() {
     swerve.setWantedState(Swerve.WantedState.TELEOP);
     intake.setWantedState(Intake.WantedState.RETRACT);
@@ -431,6 +460,11 @@ public class Orca extends LoggedSubsystem {
     return Commands.runEnd(() -> setWantedState(runState), () -> setWantedState(endState), this)
         .until(endCondition)
         .withName("Run " + runState.toString() + " end " + endState.toString());
+  }
+
+  public Command sequence(Command... commandsToSequence) {
+    return Commands.sequence(commandsToSequence)
+        .withInterruptBehavior(InterruptionBehavior.kCancelIncoming);
   }
 
   public WantedState getWantedState() {

@@ -22,6 +22,8 @@ abstract class ElevatorStateMachine extends LoggedSubsystem {
 
   protected abstract void movingToCoralL4();
 
+  protected abstract void dunkingCoral();
+
   protected abstract void movingToAlgaeL1();
 
   protected abstract void movingToAlgaeL2();

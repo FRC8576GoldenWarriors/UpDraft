@@ -171,11 +171,13 @@ public class RobotContainer {
         .negate()
         .and(driverController.y())
         .onTrue(orca.commandWantedState(WantedState.SCORE_CORAL_L2));
+
     driverController
         .leftBumper()
         .negate()
         .and(driverController.x())
         .onTrue(orca.commandWantedState(WantedState.SCORE_CORAL_L1));
+    driverController.povUp().onTrue(orca.commandWantedState(WantedState.DUNK_CORAL));
 
     driverController
         .leftBumper()
@@ -206,7 +208,7 @@ public class RobotContainer {
     driverController
         .back()
         .onTrue(
-            Commands.sequence(
+            orca.sequence(
                 orca.runEnd(
                     WantedState.HOME_INTAKE,
                     WantedState.IDLE,
