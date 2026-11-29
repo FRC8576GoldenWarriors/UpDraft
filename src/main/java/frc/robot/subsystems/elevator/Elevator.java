@@ -241,6 +241,7 @@ public class Elevator extends ElevatorStateMachine {
   @Override
   protected void zeroing() {
     io.zero();
+    setWantedState(WantedState.IDLE);
   }
 
   public boolean homed() {

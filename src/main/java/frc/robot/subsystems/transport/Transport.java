@@ -4,6 +4,8 @@
 
 package frc.robot.subsystems.transport;
 
+import static edu.wpi.first.units.Units.RotationsPerSecond;
+
 import frc.robot.util.loggedimpl.LoggedSystemState;
 import frc.robot.util.loggedimpl.LoggedWantedState;
 import frc.robot.util.loggedtunable.LoggedTunableDouble;
@@ -87,9 +89,11 @@ public class Transport extends TransportStateMachine {
 
   public boolean jammed() {
     return (inputs.transportMotorLeftStatorCurrent.gt(TransportConstants.JAMMING_THRESHOLD_CURRENT)
-            && inputs.transportAngularVelocityLeft.lt(TransportConstants.JAMMING_THRESHOLD_VELOCITY))
+            && inputs.transportAngularVelocityLeft.abs(RotationsPerSecond)
+                < TransportConstants.JAMMING_THRESHOLD_VELOCITY.abs(RotationsPerSecond))
         || (inputs.transportMotorRightStatorCurrent.gt(TransportConstants.JAMMING_THRESHOLD_CURRENT)
-            && inputs.transportAngularVelocityRight.lt(TransportConstants.JAMMING_THRESHOLD_VELOCITY));
+            && inputs.transportAngularVelocityRight.abs(RotationsPerSecond)
+                < TransportConstants.JAMMING_THRESHOLD_VELOCITY.abs(RotationsPerSecond));
   }
 
   @Override

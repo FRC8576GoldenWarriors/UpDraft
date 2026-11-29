@@ -271,6 +271,7 @@ public class Orca extends LoggedSubsystem {
   }
 
   private void scoringAlgaeBarge() {
+    // TODO: Make a way to go down, the arm can hit the elevator if they move in sync
     setRobotWantedStates(
         Swerve.WantedState.TELEOP,
         Intake.WantedState.RETRACT,
