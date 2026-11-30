@@ -17,6 +17,7 @@ import frc.robot.subsystems.claw.ClawIOTalonFX;
 import frc.robot.subsystems.cradle.Cradle;
 import frc.robot.subsystems.cradle.CradleCANrangeIO;
 import frc.robot.subsystems.elevator.Elevator;
+import frc.robot.subsystems.elevator.Elevator.SystemState;
 import frc.robot.subsystems.elevator.ElevatorIOTalonFX;
 import frc.robot.subsystems.intake.Intake;
 import frc.robot.subsystems.intake.IntakeIOTalonFX;
@@ -136,7 +137,7 @@ public class RobotContainer {
             orca.runEnd(
                 WantedState.HOME_ELEVATOR,
                 WantedState.IDLE,
-                () -> elevator.homed() && elevator.getWantedState() == Elevator.WantedState.HOME));
+                () -> elevator.homed() && elevator.systemStateEquals(SystemState.HOMING)));
     driverController
         .povRight()
         .onTrue(

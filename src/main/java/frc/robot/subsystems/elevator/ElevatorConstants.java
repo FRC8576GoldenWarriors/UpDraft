@@ -3,6 +3,7 @@ package frc.robot.subsystems.elevator;
 import static edu.wpi.first.units.Units.Amps;
 import static edu.wpi.first.units.Units.Centimeters;
 import static edu.wpi.first.units.Units.Hertz;
+import static edu.wpi.first.units.Units.Inches;
 import static edu.wpi.first.units.Units.Meters;
 import static edu.wpi.first.units.Units.MetersPerSecond;
 import static edu.wpi.first.units.Units.MetersPerSecondPerSecond;
@@ -78,7 +79,7 @@ public class ElevatorConstants {
 
   public static final Voltage LIFT_HOMING_VOLTAGE = Volts.of(-2);
 
-  public static final Current LIFT_HOMING_CURRENT = Amps.of(100);
+  public static final Current LIFT_HOMING_CURRENT = Amps.of(80);
   public static final Current LIFT_HOMING_CURRENT_TOLERANCE = Amps.of(2);
   public static final LinearVelocity LIFT_HOMING_VELOCITY = MetersPerSecond.of(0);
   public static final LinearVelocity LIFT_HOMING_VELOCITY_TOLERANCE = MetersPerSecond.of(0.05);
@@ -91,19 +92,22 @@ public class ElevatorConstants {
   private static final Dimensionless LINEAR_TO_ANGULAR =
       Value.one().div(Value.of(Math.PI * PITCH_DIAMETER.in(Meters)));
 
-  public static final Distance PICK_UP_CORAL_POSITION = Meters.of(0.005465);
-  public static final Distance STAND_BY_POSITION = Meters.of(0.064572);
-  public static final Distance CORAL_L1_POSITION = Meters.of(0.194591);
-  public static final Distance CORAL_L2_POSITION = Meters.of(0.094913);
-  public static final Distance CORAL_L3_POSITION = Meters.of(0.553213);
-  public static final Distance CORAL_L4_POSITION = Meters.of(1.115083);
-  public static final Distance CORAL_DUNK_DISTANCE = Meters.of(0.05);
-  public static final Distance ALGAE_L1_POSITION = Meters.of(0.420222);
-  public static final Distance ALGAE_L2_POSITION = Meters.of(0.894829);
-  public static final Distance ALGAE_FLOOR_POSITION = Meters.of(0.003454);
-  public static final Distance ALGAE_LOLIPOP_POSITION = Meters.of(0.003629);
-  public static final Distance ALGAE_BARGE_POSITION = Meters.of(1.115083);
-  public static final Distance ALGAE_PROCESSOR_POSITION = Meters.of(0.003629);
+  private static final Distance HARDSTOP_HEIGHT = Inches.of(1.0 / 8.0);
+
+  public static final Distance PICK_UP_CORAL_POSITION = Meters.of(0.005465).minus(HARDSTOP_HEIGHT);
+  public static final Distance STAND_BY_POSITION = Meters.of(0.064572).minus(HARDSTOP_HEIGHT);
+  public static final Distance CORAL_L1_POSITION = Meters.of(0.194591).minus(HARDSTOP_HEIGHT);
+  public static final Distance CORAL_L2_POSITION = Meters.of(0.094913).minus(HARDSTOP_HEIGHT);
+  public static final Distance CORAL_L3_POSITION = Meters.of(0.553213).minus(HARDSTOP_HEIGHT);
+  public static final Distance CORAL_L4_POSITION = Meters.of(1.115083).minus(HARDSTOP_HEIGHT);
+  public static final Distance CORAL_DUNK_DISTANCE = Meters.of(0.05).minus(HARDSTOP_HEIGHT);
+  public static final Distance ALGAE_L1_POSITION = Meters.of(0.420222).minus(HARDSTOP_HEIGHT);
+  public static final Distance ALGAE_L2_POSITION = Meters.of(0.894829).minus(HARDSTOP_HEIGHT);
+  public static final Distance ALGAE_FLOOR_POSITION = Meters.of(0.003454).minus(HARDSTOP_HEIGHT);
+  public static final Distance ALGAE_LOLIPOP_POSITION = Meters.of(0.003629).minus(HARDSTOP_HEIGHT);
+  public static final Distance ALGAE_BARGE_POSITION = Meters.of(1.115083).minus(HARDSTOP_HEIGHT);
+  public static final Distance ALGAE_PROCESSOR_POSITION =
+      Meters.of(0.003629).minus(HARDSTOP_HEIGHT);
 
   public static final TalonFXConfiguration LEFT_LIFT_CONFIG =
       new TalonFXConfiguration()

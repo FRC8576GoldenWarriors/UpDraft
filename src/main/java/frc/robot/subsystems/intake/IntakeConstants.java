@@ -72,7 +72,7 @@ public class IntakeConstants {
   public static final Angle DOWN_POSITION = Rotations.of(-0.08742);
   public static final Angle EXPECTED_HOMING_ZERO = DOWN_POSITION;
   public static final Angle RETRACT_POSITION = Rotations.of(0.299);
-  public static final Angle UP_POSITION = Rotations.of(0.3356);
+  public static final Angle UP_POSITION = Rotations.of(0.336182);
 
   public static final double KP = 78.281;
   public static final double KI = 0.0;
