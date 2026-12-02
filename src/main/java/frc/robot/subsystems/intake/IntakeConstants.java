@@ -11,6 +11,7 @@ import com.ctre.phoenix6.configs.CurrentLimitsConfigs;
 import com.ctre.phoenix6.configs.FeedbackConfigs;
 import com.ctre.phoenix6.configs.MotionMagicConfigs;
 import com.ctre.phoenix6.configs.MotorOutputConfigs;
+import com.ctre.phoenix6.configs.SoftwareLimitSwitchConfigs;
 import com.ctre.phoenix6.configs.TalonFXConfiguration;
 import com.ctre.phoenix6.configs.VoltageConfigs;
 import com.ctre.phoenix6.signals.GainSchedBehaviorValue;
@@ -74,6 +75,11 @@ public class IntakeConstants {
   public static final Angle RETRACT_POSITION = Rotations.of(0.299);
   public static final Angle UP_POSITION = Rotations.of(0.336182);
 
+  public static final Angle PIVOT_FORWARD_SOFT_STOP_LIMIT = UP_POSITION;
+  public static final boolean PIVOT_FORWARD_SOFT_STOP_ENABLED = true;
+  public static final Angle PIVOT_REVERSE_SOFT_STOP_LIMIT = DOWN_POSITION.minus(Rotations.of(0.02));
+  public static final boolean PIVOT_REVERSE_SOFT_STOP_ENABLED = true;
+
   public static final double KP = 78.281;
   public static final double KI = 0.0;
   public static final double KD = 10;
@@ -106,7 +112,13 @@ public class IntakeConstants {
                   .withMotionMagicAcceleration(MOTION_MAGIC_ANGULAR_ACCELERATION))
           .withFeedback(
               new FeedbackConfigs()
-                  .withSensorToMechanismRatio(PIVOT_SENSOR_TO_MECHANISM_RATION.getRatio()));
+                  .withSensorToMechanismRatio(PIVOT_SENSOR_TO_MECHANISM_RATION.getRatio()))
+          .withSoftwareLimitSwitch(
+              new SoftwareLimitSwitchConfigs()
+                  .withForwardSoftLimitThreshold(PIVOT_FORWARD_SOFT_STOP_LIMIT)
+                  .withForwardSoftLimitEnable(PIVOT_FORWARD_SOFT_STOP_ENABLED)
+                  .withReverseSoftLimitThreshold(PIVOT_REVERSE_SOFT_STOP_LIMIT)
+                  .withReverseSoftLimitEnable(PIVOT_REVERSE_SOFT_STOP_ENABLED));
 
   public static final Current ROLLER_STATOR_CURRENT_LIMIT = Amps.of(50);
   public static final boolean ROLLER_STATOR_CURRENT_LIMIT_ENABLED = true;

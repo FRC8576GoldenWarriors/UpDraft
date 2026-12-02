@@ -227,8 +227,8 @@ public class Elevator extends ElevatorStateMachine {
 
   @Override
   protected void homing() {
-    this.isHomed = io.home();
-    if (this.isHomed) {
+    isHomed = io.home();
+    if (isHomed) {
       setWantedState(WantedState.IDLE);
     }
   }
