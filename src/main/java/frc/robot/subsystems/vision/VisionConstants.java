@@ -25,5 +25,8 @@ public class VisionConstants {
   public static class ObjectVision {
 
     public static final String LOG_PATH = VisionConstants.LOG_PATH + "ObjectDetection/";
+
+    public static final Distance ALGAE_HALF_HEIGHT = Meters.of(0.4064).div(2);
+    public static final Distance CORAL_HALF_HEIGHT = Meters.of(0.1143).div(2);
   }
 }

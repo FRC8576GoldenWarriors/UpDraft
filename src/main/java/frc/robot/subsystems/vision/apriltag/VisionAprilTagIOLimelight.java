@@ -76,6 +76,8 @@ public class VisionAprilTagIOLimelight implements VisionAprilTagIO {
   private ArrayList<PoseObservation> poseObservations = new ArrayList<>();
   private ArrayList<StandardDeviation> standardDeviations = new ArrayList<>();
 
+  private Pose3d cameraToRobotPose = Pose3d.kZero;
+
   public VisionAprilTagIOLimelight(String limelightName) {
     this.limelightName = limelightName;
     this.limelightTable = NetworkTableInstance.getDefault().getTable(limelightName);
@@ -179,6 +181,7 @@ public class VisionAprilTagIOLimelight implements VisionAprilTagIO {
 
   @Override
   public void setCameraPoseInRobotSpace(Pose3d robotRelativeCameraPose3d) {
+    cameraToRobotPose = robotRelativeCameraPose3d;
     double[] cameraPoseRobotspace = new double[6];
     cameraPoseRobotspace[0] = robotRelativeCameraPose3d.getMeasureX().in(Meters);
     cameraPoseRobotspace[1] = robotRelativeCameraPose3d.getMeasureY().in(Meters);
@@ -311,23 +314,25 @@ public class VisionAprilTagIOLimelight implements VisionAprilTagIO {
   }
 
   private Temperature getCPUTemperature() {
-    return Celsius.of((hardwareDataArray.isPresent()) ? hardwareDataArray.get()[0] : 0);
+    return Celsius.of((hardwareDataArray.isPresent()) ? hardwareDataArray.get()[0] : 0); // CPU Temp
   }
 
   private Dimensionless getCPUUsage() {
-    return Percent.of((hardwareDataArray.isPresent()) ? hardwareDataArray.get()[1] : 0);
+    return Percent.of(
+        (hardwareDataArray.isPresent()) ? hardwareDataArray.get()[1] : 0); // CPU Usage
   }
 
   private Dimensionless getRAMUsage() {
-    return Percent.of((hardwareDataArray.isPresent()) ? hardwareDataArray.get()[2] : 0);
+    return Percent.of(
+        (hardwareDataArray.isPresent()) ? hardwareDataArray.get()[2] : 0); // RAM Usage
   }
 
   private int getFPS() {
-    return (int) ((hardwareDataArray.isPresent()) ? hardwareDataArray.get()[3] : 0);
+    return (int) ((hardwareDataArray.isPresent()) ? hardwareDataArray.get()[3] : 0); // FPS
   }
 
   private Angle getSuppliedRobotYaw() {
-    return Degrees.of((imuDataArray.isPresent()) ? imuDataArray.get()[0] : 0);
+    return Degrees.of((imuDataArray.isPresent()) ? imuDataArray.get()[0] : 0); // Robot Yaw
   }
 
   private Rotation3d getLimelightRotation3d() {

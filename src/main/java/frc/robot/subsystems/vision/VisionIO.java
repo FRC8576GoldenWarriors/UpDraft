@@ -56,6 +56,10 @@ public interface VisionIO {
 
   default void setCameraPoseInRobotSpace(Pose3d robotRelativeCameraPose3d) {}
 
+  default Pose3d getCameraPoseInRobotSpace() {
+    return Pose3d.kZero;
+  }
+
   default void cropCameraFOV(double minX, double maxX, double minY, double maxY) {}
 
   default void setThrottle(int throttle) {}

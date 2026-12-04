@@ -60,6 +60,8 @@ public class VisionObjectIOLimelight implements VisionObjectIO {
 
   private ArrayList<ObjectDetection> objectDetectionObservations = new ArrayList<>();
 
+  private Pose3d cameraToRobotPose = Pose3d.kZero;
+
   public VisionObjectIOLimelight(String limelightName) {
     this.limelightName = limelightName;
     this.limelightTable = NetworkTableInstance.getDefault().getTable(limelightName);
@@ -130,6 +132,7 @@ public class VisionObjectIOLimelight implements VisionObjectIO {
 
   @Override
   public void setCameraPoseInRobotSpace(Pose3d robotRelativeCameraPose3d) {
+    cameraToRobotPose = robotRelativeCameraPose3d;
     double[] cameraPoseRobotspace = new double[6];
     cameraPoseRobotspace[0] = robotRelativeCameraPose3d.getX();
     cameraPoseRobotspace[1] = robotRelativeCameraPose3d.getY();
@@ -199,6 +202,11 @@ public class VisionObjectIOLimelight implements VisionObjectIO {
   @Override
   public String getLimelightName() {
     return limelightName;
+  }
+
+  @Override
+  public Pose3d getCameraPoseInRobotSpace() {
+    return cameraToRobotPose;
   }
 
   private void updateCachedData() {

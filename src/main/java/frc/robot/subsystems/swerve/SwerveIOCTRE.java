@@ -24,6 +24,7 @@ import edu.wpi.first.math.numbers.N3;
 import edu.wpi.first.wpilibj.Alert;
 import edu.wpi.first.wpilibj.Alert.AlertType;
 import edu.wpi.first.wpilibj.smartdashboard.Field2d;
+import frc.robot.util.GlobalRobotState;
 import frc.robot.util.StatusSignalRefresher;
 import java.util.HashMap;
 import java.util.function.Consumer;
@@ -252,6 +253,8 @@ public class SwerveIOCTRE extends SwerveDrivetrain<TalonFX, TalonFX, CANcoder> i
           steerAbsolutePositionSignal,
           canCoderSteerPositionRads);
     }
+
+    GlobalRobotState.getInstance().withPoseAtTimeFunction(this::samplePoseAt);
   }
 
   @Override

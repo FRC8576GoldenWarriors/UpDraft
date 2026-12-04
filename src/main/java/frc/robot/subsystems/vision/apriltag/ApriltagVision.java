@@ -51,15 +51,6 @@ public class ApriltagVision extends LoggedSubsystem {
 
     validPoseObservations.clear();
 
-    for (Pair<VisionAprilTagIOLimelight, VisionAprilTagIOInputsAutoLogged> ioAndInput :
-        ioAndInputs) {
-      var io = ioAndInput.getFirst();
-      var input = ioAndInput.getSecond();
-
-      io.updateInputs(input);
-      processInputs(io.getLimelightName(), input);
-    }
-
     List<Pose3d> allTagPoses = new LinkedList<>();
     List<Pose3d> allRobotPoses = new LinkedList<>();
     List<Pose3d> allRobotPosesAccepted = new LinkedList<>();
@@ -67,14 +58,16 @@ public class ApriltagVision extends LoggedSubsystem {
 
     for (Pair<VisionAprilTagIOLimelight, VisionAprilTagIOInputsAutoLogged> ioAndInput :
         ioAndInputs) {
+      var io = ioAndInput.getFirst();
+      var input = ioAndInput.getSecond();
+
+      io.updateInputs(input);
+      processInputs(io.getLimelightName(), input);
 
       List<Pose3d> tagPoses = new LinkedList<>();
       List<Pose3d> robotPoses = new LinkedList<>();
       List<Pose3d> robotPosesAccepted = new LinkedList<>();
       List<Pose3d> robotPosesRejected = new LinkedList<>();
-
-      var io = ioAndInput.getFirst();
-      var input = ioAndInput.getSecond();
 
       for (AprilTag tag : input.aprilTagsDetected) {
         var tagPose = VisionConstants.APRIL_TAG_FIELD_LAYOUT.getTagPose(tag.id());
