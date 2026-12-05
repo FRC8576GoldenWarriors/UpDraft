@@ -142,7 +142,7 @@ public class VisionAprilTagIOLimelight implements VisionAprilTagIO {
     inputs.captureLatency = getCaptureLatency();
 
     inputs.isConnected =
-        Seconds.of(Timer.getFPGATimestamp())
+        Seconds.of(Timer.getTimestamp())
             .minus(Microseconds.of(isConnectedSubscriber.getLastChange()))
             .lt(Milliseconds.of(250));
     inputs.heartbeat = getHeartbeat();

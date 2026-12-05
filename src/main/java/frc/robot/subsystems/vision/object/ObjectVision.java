@@ -81,7 +81,7 @@ public class ObjectVision extends LoggedSubsystem {
       Pose2d robotPoseAtCapture =
           globalRobotState
               .getPoseAtTime(
-                  Seconds.of(Timer.getFPGATimestamp())
+                  Seconds.of(Timer.getTimestamp())
                       .minus(input.captureLatency)
                       .minus(input.pipelineLatency))
               .orElse(Pose2d.kZero);
