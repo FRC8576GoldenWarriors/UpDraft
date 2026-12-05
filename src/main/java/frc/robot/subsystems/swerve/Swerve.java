@@ -8,16 +8,20 @@ import static edu.wpi.first.units.Units.Degrees;
 import static edu.wpi.first.units.Units.Inches;
 import static edu.wpi.first.units.Units.Meters;
 import static edu.wpi.first.units.Units.Radians;
+import static edu.wpi.first.units.Units.Seconds;
 import static edu.wpi.first.units.Units.Volts;
 
+import com.ctre.phoenix6.Utils;
 import com.ctre.phoenix6.swerve.SwerveRequest;
 import com.ctre.phoenix6.swerve.utility.PhoenixPIDController;
 import edu.wpi.first.math.MathUtil;
 import edu.wpi.first.math.filter.SlewRateLimiter;
+import edu.wpi.first.math.geometry.Pose2d;
 import edu.wpi.first.math.geometry.Rotation2d;
 import edu.wpi.first.math.kinematics.ChassisSpeeds;
 import edu.wpi.first.units.measure.AngularVelocity;
 import edu.wpi.first.units.measure.LinearVelocity;
+import edu.wpi.first.units.measure.Time;
 import edu.wpi.first.wpilibj.DriverStation;
 import edu.wpi.first.wpilibj.DriverStation.Alliance;
 import edu.wpi.first.wpilibj2.command.Command;
@@ -25,13 +29,17 @@ import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine;
 import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine.Direction;
+import frc.robot.Robot;
 import frc.robot.generated.TunerConstants;
+import frc.robot.util.collisiondetector.CollisionDetector;
+import frc.robot.util.skiddetector.SkidDetector;
 import java.text.DecimalFormat;
 import java.text.NumberFormat;
+import java.util.function.BiConsumer;
 import java.util.stream.IntStream;
 import org.littletonrobotics.junction.Logger;
 
-public class Swerve extends SubsystemBase {
+public class Swerve extends SubsystemBase implements BiConsumer<Pose2d, Time> {
 
   private final SwerveIO io;
 
@@ -123,6 +131,10 @@ public class Swerve extends SubsystemBase {
 
   private final SysIdRoutine m_sysIdRoutineRotation;
 
+  private final SkidDetector skidDetector;
+
+  private final CollisionDetector collisionDetector;
+
   public Swerve(SwerveIO io) {
     this.io = io;
 
@@ -131,6 +143,11 @@ public class Swerve extends SubsystemBase {
             SwerveConstants.ROTATION_KP, SwerveConstants.ROTATION_KI, SwerveConstants.ROTATION_KD);
 
     rotationLockRequest.HeadingController.enableContinuousInput(-Math.PI, Math.PI);
+
+    skidDetector = new SkidDetector(io.getSwerveDriveKinematics());
+    collisionDetector =
+        new CollisionDetector(
+            SwerveConstants.SAMPLES_TO_USE_FOR_COLLISION, Robot.defaultPeriodSecs);
 
     this.m_sysIdRoutineTranslation =
         new SysIdRoutine(
@@ -189,6 +206,14 @@ public class Swerve extends SubsystemBase {
     io.updateInputs(swerveInputs, gyroInputs, moduleInputs);
 
     Logger.processInputs(SwerveConstants.LOG_PATH + "Swerve", swerveInputs);
+
+    boolean skidding = skidDetector.calculate(swerveInputs.Speeds, swerveInputs.ModuleStates);
+
+    boolean colliding =
+        collisionDetector.calculate(gyroInputs.xAcceleration, gyroInputs.yAcceleration);
+
+    Logger.recordOutput(SwerveConstants.LOG_PATH + "Skidding", skidding);
+    Logger.recordOutput(SwerveConstants.LOG_PATH + "Colliding", colliding);
 
     Logger.processInputs(SwerveConstants.LOG_PATH + "Gyro", gyroInputs);
 
@@ -524,5 +549,10 @@ public class Swerve extends SubsystemBase {
         SwerveConstants.MAX_ANGULAR_VELOCITY.times(omegaMagnitude);
 
     return new ChassisSpeeds(xVelocity, yVelocity, omegaVelocity);
+  }
+
+  @Override
+  public void accept(Pose2d poseEstimate, Time timestamp) {
+    io.addVisionMeasurement(poseEstimate, Utils.fpgaToCurrentTime(timestamp.in(Seconds)));
   }
 }

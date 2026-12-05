@@ -15,14 +15,18 @@ import frc.robot.subsystems.orca.Orca;
 import frc.robot.subsystems.orca.OrcaConstants;
 import frc.robot.subsystems.swerve.Swerve;
 import frc.robot.subsystems.swerve.SwerveIOCTRE;
+import frc.robot.subsystems.vision.Vision;
+import frc.robot.util.cameras.CameraConstants;
 
 public class RobotContainer {
   private final CommandXboxController controller = new CommandXboxController(0);
   private final Orca orca;
   private final Swerve swerve;
+  private final Vision vision;
 
   public RobotContainer() {
     swerve = buildSwerveSubsystem();
+    vision = buildVisionSubsystem();
     orca = buildOrcaSubsystem();
     configureBindings();
   }
@@ -135,5 +139,13 @@ public class RobotContainer {
 
   public Orca getOrcaSubsystem() {
     return this.orca;
+  }
+
+  private Vision buildVisionSubsystem() {
+    return new Vision(swerve, CameraConstants.backLeftLimelight);
+  }
+
+  public Vision getVisionSubsystem() {
+    return this.vision;
   }
 }

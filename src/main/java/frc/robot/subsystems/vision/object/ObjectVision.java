@@ -1,6 +1,5 @@
 package frc.robot.subsystems.vision.object;
 
-import static edu.wpi.first.units.Units.Degrees;
 import static edu.wpi.first.units.Units.Meters;
 import static edu.wpi.first.units.Units.Radians;
 import static edu.wpi.first.units.Units.Seconds;
@@ -25,7 +24,6 @@ import frc.robot.util.alertmanager.AlertManager;
 import frc.robot.util.cameras.CameraConfig;
 import frc.robot.util.loggedimpl.LoggedSubsystem;
 import java.util.ArrayList;
-import java.util.LinkedList;
 import java.util.List;
 import java.util.Optional;
 import java.util.function.BooleanSupplier;
@@ -70,7 +68,7 @@ public class ObjectVision extends LoggedSubsystem {
   public void periodic() {
     validObjectPoses.clear();
 
-    List<ObjectPoseEstimation> allObjectPoses = new LinkedList<>();
+    List<ObjectPoseEstimation> allObjectPoses = new ArrayList<>();
 
     for (Pair<VisionObjectIOLimelight, VisionObjectIOInputsAutoLogged> ioAndInput : ioAndInputs) {
       var io = ioAndInput.getFirst();
@@ -79,7 +77,7 @@ public class ObjectVision extends LoggedSubsystem {
       io.updateInputs(input);
       processInputs(io.getLimelightName(), input);
 
-      List<ObjectPoseEstimation> objectPoses = new LinkedList<>();
+      List<ObjectPoseEstimation> objectPoses = new ArrayList<>();
       Pose2d robotPoseAtCapture =
           globalRobotState
               .getPoseAtTime(
@@ -90,24 +88,36 @@ public class ObjectVision extends LoggedSubsystem {
 
       for (ObjectDetection objectDetection : input.objectDetections) {
 
-        Optional<Translation2d> objectTranslation =
+        Translation2d objectTranslation =
             calculateFieldRelativeObjectTranslation(
-                objectDetection.gamePiece(),
-                io.getCameraPoseInRobotSpace(),
-                robotPoseAtCapture,
-                objectDetection.horizontalAngle(),
-                objectDetection.verticalAngle());
+                    objectDetection.gamePiece(),
+                    io.getCameraPoseInRobotSpace(),
+                    robotPoseAtCapture,
+                    objectDetection.horizontalAngle(),
+                    objectDetection.verticalAngle())
+                .orElse(Translation2d.kZero);
+
+        if (objectTranslation.equals(Translation2d.kZero)) continue;
 
         objectPoses.add(
             new ObjectPoseEstimation(
                 objectDetection.gamePiece(),
-                objectTranslation.orElse(Translation2d.kZero),
-                Meters.of(
-                    objectTranslation
-                        .orElse(Translation2d.kZero)
-                        .getDistance(robotPoseAtCapture.getTranslation())),
-                Degrees.zero()));
+                objectTranslation,
+                Meters.of(objectTranslation.getDistance(robotPoseAtCapture.getTranslation())),
+                objectTranslation
+                    .minus(robotPoseAtCapture.getTranslation())
+                    .getAngle()
+                    .minus(robotPoseAtCapture.getRotation())
+                    .getMeasure()));
+
+        record(
+            "/" + io.getLimelightName() + "Camera/ObjectPoses",
+            objectPoses.toArray(ObjectPoseEstimation[]::new));
       }
+
+      allObjectPoses.addAll(objectPoses);
+
+      record("/Summary/AllObjectPoses", allObjectPoses.toArray(ObjectPoseEstimation[]::new));
     }
   }
 

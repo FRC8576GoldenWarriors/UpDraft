@@ -149,4 +149,12 @@ public class SwerveConstants {
   // Wheel Radius
   public static final double WHEEL_RADIUS_RAMP_RATE = 0.05;
   public static final double WHEEL_RADIUS_MAX_VELOCITY = 0.25;
+
+  // Skid Detection
+  public static final double SKID_THRESHOLD = 1.2;
+  public static final double MIN_VELOCITY_THRESHOLD = 5e-3;
+
+  // Collision Detection
+  public static final double COLLISION_THRESHOLD = 2;
+  public static final int SAMPLES_TO_USE_FOR_COLLISION = 3;
 }

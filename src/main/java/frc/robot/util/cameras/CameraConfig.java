@@ -31,16 +31,18 @@ public class CameraConfig {
     return this.name;
   }
 
-  public void withLimelightPose(Pose3d pose) {
+  public CameraConfig withLimelightPose(Pose3d pose) {
     this.robotRelativeLimelightPose = pose;
+    return this;
   }
 
   public Pose3d getLimelightPose() {
     return this.robotRelativeLimelightPose;
   }
 
-  public void withCameraType(CameraType cameraType) {
+  public CameraConfig withCameraType(CameraType cameraType) {
     this.cameraType = cameraType;
+    return this;
   }
 
   public CameraType getCameraType() {
