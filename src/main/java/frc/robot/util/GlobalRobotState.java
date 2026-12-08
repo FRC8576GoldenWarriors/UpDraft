@@ -3,6 +3,7 @@ package frc.robot.util;
 import static edu.wpi.first.units.Units.Seconds;
 
 import com.ctre.phoenix6.Utils;
+import com.ctre.phoenix6.swerve.SwerveDrivetrain.SwerveDriveState;
 import edu.wpi.first.math.geometry.Pose2d;
 import edu.wpi.first.math.kinematics.ChassisSpeeds;
 import edu.wpi.first.units.measure.Time;
@@ -34,8 +35,20 @@ public class GlobalRobotState {
     return robotState;
   }
 
-  public void withPoseAtTimeFunction(Function<Double, Optional<Pose2d>> poseAtTimeFunction) {
+  public GlobalRobotState withPoseAtTimeFunction(
+      Function<Double, Optional<Pose2d>> poseAtTimeFunction) {
     this.poseAtTimeFunction = poseAtTimeFunction;
+    return this;
+  }
+
+  public void accept(SwerveDriveState swerveDriveState) {
+    robotPose = swerveDriveState.Pose;
+    robotChassisSpeeds = swerveDriveState.Speeds;
+  }
+
+  public void accept(List<AprilTag> allDetectedAprilTags) {
+    acceptedAprilTagObservations.clear();
+    acceptedAprilTagObservations.addAll(allDetectedAprilTags);
   }
 
   public Optional<Pose2d> getPoseAtTime(Time time) {
@@ -43,5 +56,13 @@ public class GlobalRobotState {
       return Optional.empty();
     }
     return poseAtTimeFunction.apply(Utils.fpgaToCurrentTime(time.in(Seconds)));
+  }
+
+  public Pose2d getPose() {
+    return robotPose;
+  }
+
+  public ChassisSpeeds getChassisSpeeds() {
+    return robotChassisSpeeds;
   }
 }

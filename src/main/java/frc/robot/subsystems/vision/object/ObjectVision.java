@@ -34,13 +34,30 @@ public class ObjectVision extends LoggedSubsystem {
 
   private final GlobalRobotState globalRobotState;
 
+  private final List<ObjectPoseEstimation> objectPoses;
   private final List<ObjectPoseEstimation> validObjectPoses;
+  private final List<ObjectPoseEstimation> rejectedObjectPoses;
+  private final List<VisionObjectIO.ObservationRejectionReason> rejectedObjectPosesReasons;
+
+  private final List<ObjectPoseEstimation> allObjectPoses;
+  private final List<ObjectPoseEstimation> allValidObjectPoses;
+  private final List<ObjectPoseEstimation> allRejectedObjectPoses;
+  private final List<VisionObjectIO.ObservationRejectionReason> allRejectedObjectPosesReasons;
 
   public ObjectVision(CameraConfig... cameraConfigs) {
     super(VisionConstants.ObjectVision.LOG_PATH, null, true);
 
     this.ioAndInputs = new ArrayList<>();
+
+    this.objectPoses = new ArrayList<>();
     this.validObjectPoses = new ArrayList<>();
+    this.rejectedObjectPoses = new ArrayList<>();
+    this.rejectedObjectPosesReasons = new ArrayList<>();
+
+    this.allObjectPoses = new ArrayList<>();
+    this.allValidObjectPoses = new ArrayList<>();
+    this.allRejectedObjectPoses = new ArrayList<>();
+    this.allRejectedObjectPosesReasons = new ArrayList<>();
 
     globalRobotState = GlobalRobotState.getInstance();
 
@@ -66,9 +83,10 @@ public class ObjectVision extends LoggedSubsystem {
 
   @Override
   public void periodic() {
-    validObjectPoses.clear();
-
-    List<ObjectPoseEstimation> allObjectPoses = new ArrayList<>();
+    allObjectPoses.clear();
+    allValidObjectPoses.clear();
+    allRejectedObjectPoses.clear();
+    allRejectedObjectPosesReasons.clear();
 
     for (Pair<VisionObjectIOLimelight, VisionObjectIOInputsAutoLogged> ioAndInput : ioAndInputs) {
       var io = ioAndInput.getFirst();
@@ -77,7 +95,11 @@ public class ObjectVision extends LoggedSubsystem {
       io.updateInputs(input);
       processInputs(io.getLimelightName(), input);
 
-      List<ObjectPoseEstimation> objectPoses = new ArrayList<>();
+      objectPoses.clear();
+      validObjectPoses.clear();
+      rejectedObjectPoses.clear();
+      rejectedObjectPosesReasons.clear();
+
       Pose2d robotPoseAtCapture =
           globalRobotState
               .getPoseAtTime(
@@ -97,9 +119,7 @@ public class ObjectVision extends LoggedSubsystem {
                     objectDetection.verticalAngle())
                 .orElse(Translation2d.kZero);
 
-        if (objectTranslation.equals(Translation2d.kZero)) continue;
-
-        objectPoses.add(
+        ObjectPoseEstimation objectPoseEstimation =
             new ObjectPoseEstimation(
                 objectDetection.gamePiece(),
                 objectTranslation,
@@ -108,17 +128,48 @@ public class ObjectVision extends LoggedSubsystem {
                     .minus(robotPoseAtCapture.getTranslation())
                     .getAngle()
                     .minus(robotPoseAtCapture.getRotation())
-                    .getMeasure()));
+                    .getMeasure());
+
+        VisionObjectIO.ObservationRejectionReason validObservation =
+            isObservationValid(objectPoseEstimation);
+
+        objectPoses.add(objectPoseEstimation);
+        if (validObservation == VisionObjectIO.ObservationRejectionReason.OBSERVATION_IS_OK) {
+          validObjectPoses.add(objectPoseEstimation);
+        } else {
+          allRejectedObjectPoses.add(objectPoseEstimation);
+          rejectedObjectPosesReasons.add(validObservation);
+        }
 
         record(
             "/" + io.getLimelightName() + "Camera/ObjectPoses",
             objectPoses.toArray(ObjectPoseEstimation[]::new));
+        record(
+            "/" + io.getLimelightName() + "Camera/ValidObjectPoses",
+            validObjectPoses.toArray(ObjectPoseEstimation[]::new));
+        record(
+            "/" + io.getLimelightName() + "Camera/RejectedObjectPoses",
+            rejectedObjectPoses.toArray(ObjectPoseEstimation[]::new));
+        record(
+            "/" + io.getLimelightName() + "Camera/RejectedObjectPosesReasons",
+            rejectedObjectPosesReasons.toArray(VisionObjectIO.ObservationRejectionReason[]::new));
       }
 
       allObjectPoses.addAll(objectPoses);
-
-      record("/Summary/AllObjectPoses", allObjectPoses.toArray(ObjectPoseEstimation[]::new));
+      allValidObjectPoses.addAll(validObjectPoses);
+      allRejectedObjectPoses.addAll(rejectedObjectPoses);
+      allRejectedObjectPosesReasons.addAll(rejectedObjectPosesReasons);
     }
+
+    record("/Summary/AllObjectPoses", allObjectPoses.toArray(ObjectPoseEstimation[]::new));
+    record(
+        "/Summary/AllValidObjectPoses", allValidObjectPoses.toArray(ObjectPoseEstimation[]::new));
+    record(
+        "/Summary/AllRejectedObjectPoses",
+        allRejectedObjectPoses.toArray(ObjectPoseEstimation[]::new));
+    record(
+        "/Summary/AllRejectedObjectPosesReasons",
+        allRejectedObjectPosesReasons.toArray(VisionObjectIO.ObservationRejectionReason[]::new));
   }
 
   private static Optional<Translation2d> calculateFieldRelativeObjectTranslation(
@@ -156,5 +207,35 @@ public class ObjectVision extends LoggedSubsystem {
         robotPoseAtCapture
             .getTranslation()
             .plus(robotRelativeObjectTranslation2d.rotateBy(robotPoseAtCapture.getRotation())));
+  }
+
+  private static VisionObjectIO.ObservationRejectionReason isObservationValid(
+      ObjectPoseEstimation poseEstimation) {
+    if (poseEstimation
+        .objectDistance()
+        .lt(VisionConstants.AprilTagVision.MIN_DISTANCE_FROM_CAMERA_TO_TAG))
+      return VisionObjectIO.ObservationRejectionReason.TOO_CLOSE_TO_CAMERA;
+
+    if (poseEstimation
+        .objectDistance()
+        .gt(VisionConstants.AprilTagVision.MAX_DISTANCE_FROM_CAMERA_TO_TAG))
+      return VisionObjectIO.ObservationRejectionReason.TOO_FAR_FROM_CAMERA;
+
+    Translation2d objectTranslation = poseEstimation.fieldRelativeObjectTranslation();
+
+    if (objectTranslation.getX() < 0
+        || objectTranslation.getX() > VisionConstants.APRIL_TAG_FIELD_LAYOUT.getFieldLength()
+        || objectTranslation.getY() < 0
+        || objectTranslation.getY() > VisionConstants.APRIL_TAG_FIELD_LAYOUT.getFieldWidth())
+      return VisionObjectIO.ObservationRejectionReason.POSE_OUT_OF_FIELD;
+
+    return VisionObjectIO.ObservationRejectionReason.OBSERVATION_IS_OK;
+  }
+
+  public void setThrottle(int throttle) {
+    for (Pair<VisionObjectIOLimelight, VisionObjectIOInputsAutoLogged> ioAndInput : ioAndInputs) {
+      var io = ioAndInput.getFirst();
+      io.setThrottle(throttle);
+    }
   }
 }

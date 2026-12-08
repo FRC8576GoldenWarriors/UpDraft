@@ -9,8 +9,8 @@ import edu.wpi.first.wpilibj.Alert.AlertType;
 import frc.robot.subsystems.vision.VisionConstants;
 import frc.robot.subsystems.vision.apriltag.VisionAprilTagIO.AprilTag;
 import frc.robot.subsystems.vision.apriltag.VisionAprilTagIO.ObservationMethod;
-import frc.robot.subsystems.vision.apriltag.VisionAprilTagIO.ObservationRejectionReason;
 import frc.robot.subsystems.vision.apriltag.VisionAprilTagIO.PoseObservation;
+import frc.robot.util.GlobalRobotState;
 import frc.robot.util.alertmanager.AlertManager;
 import frc.robot.util.cameras.CameraConfig;
 import frc.robot.util.loggedimpl.LoggedSubsystem;
@@ -27,11 +27,18 @@ public class ApriltagVision extends LoggedSubsystem {
 
   private final List<PoseObservation> validPoseObservations;
 
+  private final List<AprilTag> allAprilTags;
   private final List<Pose3d> allTagPoses;
   private final List<Pose3d> allRobotPoses;
   private final List<Pose3d> allRobotPosesAccepted;
   private final List<Pose3d> allRobotPosesRejected;
-  private final List<ObservationRejectionReason> allRobotPoseRejectionReasons;
+  private final List<VisionAprilTagIO.ObservationRejectionReason> allRobotPoseRejectionReasons;
+
+  private final List<Pose3d> tagPoses;
+  private final List<Pose3d> robotPoses;
+  private final List<Pose3d> robotPosesAccepted;
+  private final List<Pose3d> robotPosesRejected;
+  private final List<VisionAprilTagIO.ObservationRejectionReason> robotPoseRejectionReasons;
 
   public ApriltagVision(
       BiConsumer<Pose2d, Time> poseEstimateConsumer, CameraConfig... cameraConfigs) {
@@ -42,11 +49,18 @@ public class ApriltagVision extends LoggedSubsystem {
     this.ioAndInputs = new ArrayList<>();
     this.validPoseObservations = new ArrayList<>();
 
+    this.allAprilTags = new ArrayList<>();
     this.allTagPoses = new ArrayList<>();
     this.allRobotPoses = new ArrayList<>();
     this.allRobotPosesAccepted = new ArrayList<>();
     this.allRobotPosesRejected = new ArrayList<>();
     this.allRobotPoseRejectionReasons = new ArrayList<>();
+
+    this.tagPoses = new ArrayList<>();
+    this.robotPoses = new ArrayList<>();
+    this.robotPosesAccepted = new ArrayList<>();
+    this.robotPosesRejected = new ArrayList<>();
+    this.robotPoseRejectionReasons = new ArrayList<>();
 
     for (CameraConfig cameraConfig : cameraConfigs) {
       var cameraName = cameraConfig.getLimelightName();
@@ -70,6 +84,7 @@ public class ApriltagVision extends LoggedSubsystem {
 
     validPoseObservations.clear();
 
+    allAprilTags.clear();
     allTagPoses.clear();
     allRobotPoses.clear();
     allRobotPosesAccepted.clear();
@@ -84,13 +99,14 @@ public class ApriltagVision extends LoggedSubsystem {
       io.updateInputs(input);
       processInputs(io.getLimelightName(), input);
 
-      List<Pose3d> tagPoses = new ArrayList<>();
-      List<Pose3d> robotPoses = new ArrayList<>();
-      List<Pose3d> robotPosesAccepted = new ArrayList<>();
-      List<Pose3d> robotPosesRejected = new ArrayList<>();
-      List<ObservationRejectionReason> robotPoseRejectionReasons = new ArrayList<>();
+      tagPoses.clear();
+      robotPoses.clear();
+      robotPosesAccepted.clear();
+      robotPosesRejected.clear();
+      robotPoseRejectionReasons.clear();
 
       for (AprilTag tag : input.aprilTagsDetected) {
+        allAprilTags.add(tag);
         var tagPose = VisionConstants.APRIL_TAG_FIELD_LAYOUT.getTagPose(tag.id());
         if (tagPose.isPresent()) {
           tagPoses.add(tagPose.get());
@@ -101,9 +117,11 @@ public class ApriltagVision extends LoggedSubsystem {
 
         robotPoses.add(poseObservation.megaTagPose3d());
 
-        ObservationRejectionReason observationRejectionReason = isObservationValid(poseObservation);
+        VisionAprilTagIO.ObservationRejectionReason observationRejectionReason =
+            isObservationValid(poseObservation);
 
-        if (observationRejectionReason == ObservationRejectionReason.OBSERVATION_IS_OK) {
+        if (observationRejectionReason
+            == VisionAprilTagIO.ObservationRejectionReason.OBSERVATION_IS_OK) {
           validPoseObservations.add(poseObservation);
           robotPosesAccepted.add(poseObservation.megaTagPose3d());
           poseEstimateConsumer.accept(
@@ -125,7 +143,7 @@ public class ApriltagVision extends LoggedSubsystem {
           robotPosesRejected.toArray(Pose3d[]::new));
       record(
           "/" + io.getLimelightName() + "Camera/RejectedRobotPosesReasons",
-          robotPoseRejectionReasons.toArray(ObservationRejectionReason[]::new));
+          robotPoseRejectionReasons.toArray(VisionAprilTagIO.ObservationRejectionReason[]::new));
 
       allTagPoses.addAll(tagPoses);
       allRobotPoses.addAll(robotPoses);
@@ -134,46 +152,62 @@ public class ApriltagVision extends LoggedSubsystem {
       allRobotPoseRejectionReasons.addAll(robotPoseRejectionReasons);
     }
 
+    GlobalRobotState.getInstance().accept(allAprilTags);
+
     record("/Summary/TagPoses", allTagPoses.toArray(Pose3d[]::new));
     record("/Summary/RobotPoses", allRobotPoses.toArray(Pose3d[]::new));
     record("/Summary/AcceptedRobotPoses", allRobotPosesAccepted.toArray(Pose3d[]::new));
     record("/Summary/RejectedRobotPoses", allRobotPosesRejected.toArray(Pose3d[]::new));
     record(
         "/Summary/RejectedRobotPosesReasons",
-        allRobotPoseRejectionReasons.toArray(ObservationRejectionReason[]::new));
+        allRobotPoseRejectionReasons.toArray(VisionAprilTagIO.ObservationRejectionReason[]::new));
   }
 
   public List<PoseObservation> getValidPoseObservations() {
     return validPoseObservations;
   }
 
-  private ObservationRejectionReason isObservationValid(PoseObservation observation) {
+  private VisionAprilTagIO.ObservationRejectionReason isObservationValid(
+      PoseObservation observation) {
 
     // Reject megatag 1 poses
     if (observation.observationMethod() == ObservationMethod.MT1)
-      return ObservationRejectionReason.REJECT_MT1;
+      return VisionAprilTagIO.ObservationRejectionReason.REJECT_MT1;
 
     // No tags visible
     if (observation.megaTagTotalTagCount() < 1)
-      return ObservationRejectionReason.OBSERVATION_HAS_NO_TAGS;
+      return VisionAprilTagIO.ObservationRejectionReason.OBSERVATION_HAS_NO_TAGS;
 
     if (observation
         .megaTagAverageTagDistanceFromCamera()
         .gt(VisionConstants.AprilTagVision.MAX_DISTANCE_FROM_CAMERA_TO_TAG))
-      return ObservationRejectionReason.TOO_FAR_FROM_CAMERA;
+      return VisionAprilTagIO.ObservationRejectionReason.TOO_FAR_FROM_CAMERA;
+
+    if (observation
+        .megaTagAverageTagDistanceFromCamera()
+        .lt(VisionConstants.AprilTagVision.MIN_DISTANCE_FROM_CAMERA_TO_TAG))
+      return VisionAprilTagIO.ObservationRejectionReason.TOO_CLOSE_TO_CAMERA;
 
     var robotPose = observation.megaTagPose3d();
     // Pose is too high
     if (robotPose.getZ() > VisionConstants.AprilTagVision.MAX_Z_VALUE_METERS)
-      return ObservationRejectionReason.POSE_TOO_HIGH;
+      return VisionAprilTagIO.ObservationRejectionReason.POSE_TOO_HIGH;
 
     // Outside of the field
     if (robotPose.getX() < 0
         || robotPose.getX() > VisionConstants.APRIL_TAG_FIELD_LAYOUT.getFieldLength()
         || robotPose.getY() < 0
         || robotPose.getY() > VisionConstants.APRIL_TAG_FIELD_LAYOUT.getFieldWidth())
-      return ObservationRejectionReason.POSE_OUT_OF_FIELD;
+      return VisionAprilTagIO.ObservationRejectionReason.POSE_OUT_OF_FIELD;
 
-    return ObservationRejectionReason.OBSERVATION_IS_OK;
+    return VisionAprilTagIO.ObservationRejectionReason.OBSERVATION_IS_OK;
+  }
+
+  public void setThrottle(int throttle) {
+    for (Pair<VisionAprilTagIOLimelight, VisionAprilTagIOInputsAutoLogged> ioAndInput :
+        ioAndInputs) {
+      var io = ioAndInput.getFirst();
+      io.setThrottle(throttle);
+    }
   }
 }

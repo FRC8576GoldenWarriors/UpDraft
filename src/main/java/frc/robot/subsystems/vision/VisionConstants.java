@@ -28,5 +28,8 @@ public class VisionConstants {
 
     public static final Distance ALGAE_HALF_HEIGHT = Meters.of(0.4064).div(2);
     public static final Distance CORAL_HALF_HEIGHT = Meters.of(0.1143).div(2);
+
+    public static final Distance MIN_DISTANCE_FROM_CAMERA_TO_OBJECT = Meters.zero();
+    public static final Distance MAX_DISTANCE_FROM_CAMERA_TO_OBJECT = Meters.of(2);
   }
 }

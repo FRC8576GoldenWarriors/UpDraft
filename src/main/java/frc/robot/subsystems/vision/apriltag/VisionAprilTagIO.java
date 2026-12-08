@@ -23,6 +23,7 @@ public interface VisionAprilTagIO extends VisionIO {
     POSE_TOO_HIGH,
     POSE_OUT_OF_FIELD,
     TOO_FAR_FROM_CAMERA,
+    TOO_CLOSE_TO_CAMERA,
     OBSERVATION_IS_OK
   }
 

@@ -33,4 +33,9 @@ public class Vision {
             poseEstimateConsumer, apriltagCameraConfigs.toArray(CameraConfig[]::new));
     objectVision = new ObjectVision(objectCameraConfigs.toArray(CameraConfig[]::new));
   }
+
+  public void setThrottle(int throttle) {
+    apriltagVision.setThrottle(throttle);
+    objectVision.setThrottle(throttle);
+  }
 }
