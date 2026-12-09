@@ -142,7 +142,11 @@ public class RobotContainer {
   }
 
   private Vision buildVisionSubsystem() {
-    return new Vision(swerve, CameraConstants.backLeftLimelight);
+    return new Vision(
+        swerve,
+        CameraConstants.OBJECT_LIMELIGHT,
+        CameraConstants.BACK_LEFT_TAG_LIMELIGHT,
+        CameraConstants.BACK_RIGHT_TAG_LIMELIGHT);
   }
 
   public Vision getVisionSubsystem() {

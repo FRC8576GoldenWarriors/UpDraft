@@ -244,27 +244,19 @@ public class Swerve extends SubsystemBase
   private SystemState handleStateTransition() {
     return switch (wantedState) {
       case TELEOP -> SystemState.TELOP_DRIVING;
-
       case ROTATION_LOCK -> SystemState.ROTATION_LOCKING;
-
       case WHEEL_LOCK_WITH_X -> SystemState.WHEEL_LOCKING_WITH_X;
-
       case TAXI -> SystemState.TAXIING;
-
       case SET_MODULE_ROTATIONS -> {
         if (areModulesAtRotation()) {
           setWantedState(WantedState.IDLE);
           yield SystemState.IDLING;
         }
-
         yield SystemState.SETTING_MODULE_ROTATIONS;
       }
-
       case SYS_ID_TRANSLATION, SYS_ID_STEER, SYS_ID_ROTATION, WHEEL_RADIUS_CHARACTERIZATION ->
           SystemState.SYS_ID;
-
       case IDLE -> SystemState.IDLING;
-
       default -> SystemState.IDLING;
     };
   }
