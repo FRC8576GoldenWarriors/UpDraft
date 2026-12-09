@@ -119,4 +119,9 @@ public interface SwerveIO {
   default void setDrivetrainStandardDeviations(Matrix<N3, N1> standardDeviations) {}
 
   default void setVisionStandardDeviations(Matrix<N3, N1> standardDeviations) {}
+
+  @FunctionalInterface
+  interface PoseEstimateConsumer<T, U, V> {
+    void accept(T poseEstimate, U timestamp, V standardDeviations);
+  }
 }

@@ -1,11 +1,20 @@
 package frc.robot.subsystems.vision.apriltag;
 
+import static edu.wpi.first.units.Units.Degrees;
+import static edu.wpi.first.units.Units.Meters;
+
+import edu.wpi.first.math.MathUtil;
+import edu.wpi.first.math.Matrix;
 import edu.wpi.first.math.Pair;
+import edu.wpi.first.math.VecBuilder;
 import edu.wpi.first.math.geometry.Pose2d;
 import edu.wpi.first.math.geometry.Pose3d;
+import edu.wpi.first.math.numbers.N1;
+import edu.wpi.first.math.numbers.N3;
 import edu.wpi.first.units.measure.Time;
 import edu.wpi.first.wpilibj.Alert;
 import edu.wpi.first.wpilibj.Alert.AlertType;
+import frc.robot.subsystems.swerve.SwerveIO;
 import frc.robot.subsystems.vision.VisionConstants;
 import frc.robot.subsystems.vision.apriltag.VisionAprilTagIO.AprilTag;
 import frc.robot.subsystems.vision.apriltag.VisionAprilTagIO.ObservationMethod;
@@ -16,14 +25,13 @@ import frc.robot.util.cameras.CameraConfig;
 import frc.robot.util.loggedimpl.LoggedSubsystem;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.function.BiConsumer;
 import java.util.function.BooleanSupplier;
 
 public class ApriltagVision extends LoggedSubsystem {
 
   private final List<Pair<VisionAprilTagIOLimelight, VisionAprilTagIOInputsAutoLogged>> ioAndInputs;
 
-  private final BiConsumer<Pose2d, Time> poseEstimateConsumer;
+  private final SwerveIO.PoseEstimateConsumer<Pose2d, Time, Matrix<N3, N1>> poseEstimateConsumer;
 
   private final List<PoseObservation> validPoseObservations;
 
@@ -41,7 +49,8 @@ public class ApriltagVision extends LoggedSubsystem {
   private final List<VisionAprilTagIO.ObservationRejectionReason> robotPoseRejectionReasons;
 
   public ApriltagVision(
-      BiConsumer<Pose2d, Time> poseEstimateConsumer, CameraConfig... cameraConfigs) {
+      SwerveIO.PoseEstimateConsumer<Pose2d, Time, Matrix<N3, N1>> poseEstimateConsumer,
+      CameraConfig... cameraConfigs) {
     super(VisionConstants.AprilTagVision.LOG_PATH, null, true);
 
     this.poseEstimateConsumer = poseEstimateConsumer;
@@ -124,9 +133,27 @@ public class ApriltagVision extends LoggedSubsystem {
             == VisionAprilTagIO.ObservationRejectionReason.OBSERVATION_IS_OK) {
           validPoseObservations.add(poseObservation);
           robotPosesAccepted.add(poseObservation.megaTagPose3d());
+
+          double stddevXY = VisionConstants.AprilTagVision.BASE_XY_STDDEVS.in(Meters);
+
+          stddevXY =
+              MathUtil.clamp(
+                  stddevXY
+                      * Math.pow(
+                          poseObservation.megaTagAverageTagDistanceFromCamera().in(Meters),
+                          VisionConstants.AprilTagVision.DISTANCE_EXPONENT)
+                      / Math.pow(
+                          poseObservation.megaTagTotalTagCount(),
+                          VisionConstants.AprilTagVision.TAG_COUNT_EXPONENT),
+                  VisionConstants.AprilTagVision.MIN_DISTANCE_FROM_CAMERA_TO_TAG.in(Meters),
+                  VisionConstants.AprilTagVision.MAX_DISTANCE_FROM_CAMERA_TO_TAG.in(Meters));
+
+          double stddevTheta = VisionConstants.AprilTagVision.BASE_THETA_STDDEVS.in(Degrees);
+
           poseEstimateConsumer.accept(
               poseObservation.megaTagPose3d().toPose2d(),
-              poseObservation.megaTagLatencyCompensatedTimestamp());
+              poseObservation.megaTagLatencyCompensatedTimestamp(),
+              VecBuilder.fill(stddevXY, stddevXY, stddevTheta));
         } else {
           robotPosesRejected.add(poseObservation.megaTagPose3d());
           robotPoseRejectionReasons.add(observationRejectionReason);

@@ -15,10 +15,13 @@ import com.ctre.phoenix6.Utils;
 import com.ctre.phoenix6.swerve.SwerveRequest;
 import com.ctre.phoenix6.swerve.utility.PhoenixPIDController;
 import edu.wpi.first.math.MathUtil;
+import edu.wpi.first.math.Matrix;
 import edu.wpi.first.math.filter.SlewRateLimiter;
 import edu.wpi.first.math.geometry.Pose2d;
 import edu.wpi.first.math.geometry.Rotation2d;
 import edu.wpi.first.math.kinematics.ChassisSpeeds;
+import edu.wpi.first.math.numbers.N1;
+import edu.wpi.first.math.numbers.N3;
 import edu.wpi.first.units.measure.AngularVelocity;
 import edu.wpi.first.units.measure.LinearVelocity;
 import edu.wpi.first.units.measure.Time;
@@ -35,11 +38,11 @@ import frc.robot.util.collisiondetector.CollisionDetector;
 import frc.robot.util.skiddetector.SkidDetector;
 import java.text.DecimalFormat;
 import java.text.NumberFormat;
-import java.util.function.BiConsumer;
 import java.util.stream.IntStream;
 import org.littletonrobotics.junction.Logger;
 
-public class Swerve extends SubsystemBase implements BiConsumer<Pose2d, Time> {
+public class Swerve extends SubsystemBase
+    implements SwerveIO.PoseEstimateConsumer<Pose2d, Time, Matrix<N3, N1>> {
 
   private final SwerveIO io;
 
@@ -552,7 +555,8 @@ public class Swerve extends SubsystemBase implements BiConsumer<Pose2d, Time> {
   }
 
   @Override
-  public void accept(Pose2d poseEstimate, Time timestamp) {
-    io.addVisionMeasurement(poseEstimate, Utils.fpgaToCurrentTime(timestamp.in(Seconds)));
+  public void accept(Pose2d poseEstimate, Time timestamp, Matrix<N3, N1> standardDeviations) {
+    io.addVisionMeasurement(
+        poseEstimate, Utils.fpgaToCurrentTime(timestamp.in(Seconds)), standardDeviations);
   }
 }
