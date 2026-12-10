@@ -36,6 +36,7 @@ import frc.robot.Robot;
 import frc.robot.generated.TunerConstants;
 import frc.robot.util.collisiondetector.CollisionDetector;
 import frc.robot.util.skiddetector.SkidDetector;
+import frc.robot.util.standarddeviations.StddevUtil;
 import java.text.DecimalFormat;
 import java.text.NumberFormat;
 import java.util.stream.IntStream;
@@ -150,7 +151,7 @@ public class Swerve extends SubsystemBase
     skidDetector = new SkidDetector(io.getSwerveDriveKinematics());
     collisionDetector =
         new CollisionDetector(
-            SwerveConstants.SAMPLES_TO_USE_FOR_COLLISION, Robot.defaultPeriodSecs);
+            SwerveConstants.SAMPLES_TO_USE_FOR_COLLISION, Seconds.of(Robot.defaultPeriodSecs));
 
     this.m_sysIdRoutineTranslation =
         new SysIdRoutine(
@@ -210,20 +211,38 @@ public class Swerve extends SubsystemBase
 
     Logger.processInputs(SwerveConstants.LOG_PATH + "Swerve", swerveInputs);
 
+    Matrix<N3, N1> swerveStandardDeviations = SwerveConstants.DRIVETRAIN_BASE_STANDARD_DEVIATIONS;
+
     boolean skidding = skidDetector.calculate(swerveInputs.Speeds, swerveInputs.ModuleStates);
+
+    Matrix<N3, N1> skiddingDeviations =
+        skidDetector.getStandardDeviations(swerveInputs.ModuleTargets);
+
+    if (skidding) {
+      swerveStandardDeviations =
+          StddevUtil.addStandardDeviations(skiddingDeviations, swerveStandardDeviations);
+    }
 
     boolean colliding =
         collisionDetector.calculate(gyroInputs.xAcceleration, gyroInputs.yAcceleration);
 
+    Matrix<N3, N1> collisionDeviations = collisionDetector.getStandardDeviations();
+
+    if (colliding) {
+      swerveStandardDeviations =
+          StddevUtil.addStandardDeviations(collisionDeviations, swerveStandardDeviations);
+    }
+
     Logger.recordOutput(SwerveConstants.LOG_PATH + "Skidding", skidding);
     Logger.recordOutput(SwerveConstants.LOG_PATH + "Colliding", colliding);
-
     Logger.processInputs(SwerveConstants.LOG_PATH + "Gyro", gyroInputs);
 
     for (int i = 0; i < moduleInputs.length; i++) {
       Logger.processInputs(
           SwerveConstants.LOG_PATH + SwerveConstants.MODULE_NAMES[i] + "Module", moduleInputs[i]);
     }
+
+    io.setDrivetrainStandardDeviations(swerveStandardDeviations);
 
     systemState = handleStateTransition();
 

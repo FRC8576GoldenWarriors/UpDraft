@@ -1,14 +1,23 @@
 package frc.robot.util.skiddetector;
 
+import edu.wpi.first.math.Matrix;
+import edu.wpi.first.math.VecBuilder;
 import edu.wpi.first.math.geometry.Rotation2d;
 import edu.wpi.first.math.kinematics.ChassisSpeeds;
 import edu.wpi.first.math.kinematics.SwerveDriveKinematics;
 import edu.wpi.first.math.kinematics.SwerveModuleState;
+import edu.wpi.first.math.numbers.N1;
+import edu.wpi.first.math.numbers.N3;
+import edu.wpi.first.wpilibj.Timer;
 import frc.robot.subsystems.swerve.SwerveConstants;
 
 public class SkidDetector {
 
   private final SwerveDriveKinematics swerveDriveKinematics;
+
+  private double maxVel = 0.0;
+  private double minVel = Double.POSITIVE_INFINITY;
+  private double prevTimeSecs = 0.0;
 
   public SkidDetector(SwerveDriveKinematics kinematics) {
     swerveDriveKinematics = kinematics;
@@ -16,14 +25,12 @@ public class SkidDetector {
 
   public boolean calculate(
       ChassisSpeeds measuredChassisSpeeds, SwerveModuleState[] measuredModuleStates) {
-    double minVel = 0.0;
-    double maxVel = 0.0;
 
-    measuredChassisSpeeds.vxMetersPerSecond = 0;
-    measuredChassisSpeeds.vyMetersPerSecond = 0;
+    ChassisSpeeds rotationChassisSpeeds =
+        new ChassisSpeeds(0, 0, measuredChassisSpeeds.omegaRadiansPerSecond);
 
     SwerveModuleState[] rotationOnly =
-        swerveDriveKinematics.toSwerveModuleStates(measuredChassisSpeeds);
+        swerveDriveKinematics.toSwerveModuleStates(rotationChassisSpeeds);
 
     for (int i = 0; i < rotationOnly.length; i++) {
       double measuredVelocity = measuredModuleStates[i].speedMetersPerSecond;
@@ -51,5 +58,29 @@ public class SkidDetector {
     }
 
     return (maxVel / minVel) > SwerveConstants.SKID_THRESHOLD;
+  }
+
+  public Matrix<N3, N1> getStandardDeviations(SwerveModuleState[] targetModuleStates) {
+
+    ChassisSpeeds targetChassisSpeeds = swerveDriveKinematics.toChassisSpeeds(targetModuleStates);
+    ChassisSpeeds targetTranslationalSpeeds =
+        new ChassisSpeeds(
+            targetChassisSpeeds.vxMetersPerSecond, targetChassisSpeeds.vyMetersPerSecond, 0.0);
+    SwerveModuleState targetTranslationalSwerveModuleState =
+        swerveDriveKinematics.toSwerveModuleStates(targetTranslationalSpeeds)[0];
+
+    double deviation =
+        Math.max(
+            Math.abs(targetTranslationalSwerveModuleState.speedMetersPerSecond - minVel),
+            Math.abs(targetTranslationalSwerveModuleState.speedMetersPerSecond - maxVel));
+
+    double currentTime = Timer.getTimestamp();
+
+    deviation = deviation * (currentTime - prevTimeSecs);
+
+    prevTimeSecs = currentTime;
+
+    return VecBuilder.fill(
+        deviation, deviation, SwerveConstants.DRIVETRAIN_BASE_STANDARD_DEVIATIONS.get(3, 1));
   }
 }

@@ -4,6 +4,7 @@ import static edu.wpi.first.units.Units.Degrees;
 import static edu.wpi.first.units.Units.Hertz;
 import static edu.wpi.first.units.Units.Meters;
 import static edu.wpi.first.units.Units.MetersPerSecond;
+import static edu.wpi.first.units.Units.Radians;
 import static edu.wpi.first.units.Units.RadiansPerSecond;
 import static edu.wpi.first.units.Units.Second;
 import static edu.wpi.first.units.Units.Seconds;
@@ -117,7 +118,7 @@ public class SwerveConstants {
   public static final Frequency ODOMETRY_FREQUENCY = Hertz.of(250);
 
   public static final Matrix<N3, N1> DRIVETRAIN_BASE_STANDARD_DEVIATIONS =
-      VecBuilder.fill(0.1, 0.1, 0.001);
+      VecBuilder.fill(0.1, 0.1, Degrees.of(0.01).in(Radians));
 
   public static final Matrix<N3, N1> VISION_BASE_STANDARD_DEVIATIONS =
       VecBuilder.fill(0.25, 0.25, Integer.MAX_VALUE);
