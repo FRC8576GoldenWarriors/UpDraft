@@ -9,6 +9,7 @@ import static edu.wpi.first.units.Units.MetersPerSecond;
 import edu.wpi.first.math.geometry.Pose2d;
 import edu.wpi.first.math.kinematics.ChassisSpeeds;
 import edu.wpi.first.units.measure.LinearVelocity;
+import edu.wpi.first.wpilibj.DriverStation;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import frc.robot.RobotContainer;
 import frc.robot.subsystems.swerve.Swerve;
@@ -29,6 +30,7 @@ public class Orca extends SubsystemBase {
   public enum WantedState {
     // Swerve States
     DEFAULT_STATE,
+    AUTONOMOUS,
     TELEOP,
     ROTATION_LOCK,
     WHEEL_LOCK_WITH_X,
@@ -43,6 +45,7 @@ public class Orca extends SubsystemBase {
   private enum SystemState {
     // Swerve States
     DEFAULT_STATE,
+    AUTONOMOUS,
     TELEOP,
     ROTATION_LOCK,
     WHEEL_LOCK_WITH_X,
@@ -86,7 +89,11 @@ public class Orca extends SubsystemBase {
   }
 
   private SystemState handleStateTransitions() {
+    if (DriverStation.isAutonomousEnabled()) {
+      return SystemState.AUTONOMOUS;
+    }
     return switch (wantedState) {
+      case AUTONOMOUS -> SystemState.IDLE;
       case TELEOP -> SystemState.TELEOP;
       case ROTATION_LOCK -> SystemState.ROTATION_LOCK;
       case WHEEL_LOCK_WITH_X -> SystemState.WHEEL_LOCK_WITH_X;
@@ -103,6 +110,8 @@ public class Orca extends SubsystemBase {
   private void applyStates() {
 
     switch (systemState) {
+      // Autonomous commands own Swerve; do not overwrite its WantedState.
+      case AUTONOMOUS -> {}
       case TELEOP -> teleop();
       case ROTATION_LOCK -> rotationLock();
       case WHEEL_LOCK_WITH_X -> wheelLockWithX();

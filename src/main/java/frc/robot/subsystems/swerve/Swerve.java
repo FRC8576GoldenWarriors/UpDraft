@@ -10,10 +10,13 @@ import static edu.wpi.first.units.Units.Meters;
 import static edu.wpi.first.units.Units.Radians;
 import static edu.wpi.first.units.Units.Volts;
 
+import choreo.trajectory.SwerveSample;
 import com.ctre.phoenix6.swerve.SwerveRequest;
 import com.ctre.phoenix6.swerve.utility.PhoenixPIDController;
 import edu.wpi.first.math.MathUtil;
+import edu.wpi.first.math.controller.PIDController;
 import edu.wpi.first.math.filter.SlewRateLimiter;
+import edu.wpi.first.math.geometry.Pose2d;
 import edu.wpi.first.math.geometry.Rotation2d;
 import edu.wpi.first.math.kinematics.ChassisSpeeds;
 import edu.wpi.first.units.measure.AngularVelocity;
@@ -54,6 +57,7 @@ public class Swerve extends SubsystemBase {
     WHEEL_LOCK_WITH_X,
     IDLE,
     TAXI,
+    FOLLOW_TRAJECTORY,
     SET_MODULE_ROTATIONS,
     SYS_ID_TRANSLATION,
     SYS_ID_STEER,
@@ -67,6 +71,7 @@ public class Swerve extends SubsystemBase {
     WHEEL_LOCKING_WITH_X,
     IDLING,
     TAXIING,
+    FOLLOWING_TRAJECTORY,
     SETTING_MODULE_ROTATIONS,
     SYS_ID
   }
@@ -93,6 +98,22 @@ public class Swerve extends SubsystemBase {
           .withDesaturateWheelSpeeds(SwerveConstants.DESATURATE_WHEEL_SPEEDS)
           .withDriveRequestType(SwerveConstants.DRIVE_REQUEST_TYPE)
           .withSteerRequestType(SwerveConstants.STEER_REQUEST_TYPE);
+
+  // Choreo samples are expressed in the fixed, blue-origin field frame.
+  private final SwerveRequest.ApplyFieldSpeeds trajectoryRequest =
+      new SwerveRequest.ApplyFieldSpeeds()
+          .withForwardPerspective(SwerveRequest.ForwardPerspectiveValue.BlueAlliance)
+          .withDesaturateWheelSpeeds(SwerveConstants.DESATURATE_WHEEL_SPEEDS)
+          .withDriveRequestType(SwerveConstants.DRIVE_REQUEST_TYPE)
+          .withSteerRequestType(SwerveConstants.STEER_REQUEST_TYPE);
+
+  private final PIDController trajectoryXController =
+      new PIDController(SwerveConstants.AUTO_TRANSLATION_KP, 0, 0);
+  private final PIDController trajectoryYController =
+      new PIDController(SwerveConstants.AUTO_TRANSLATION_KP, 0, 0);
+  private final PIDController trajectoryHeadingController =
+      new PIDController(SwerveConstants.AUTO_HEADING_KP, 0, 0);
+  private final double[] zeroWheelForces = new double[4];
 
   private final SwerveRequest.FieldCentricFacingAngle rotationLockRequest =
       new SwerveRequest.FieldCentricFacingAngle()
@@ -125,6 +146,7 @@ public class Swerve extends SubsystemBase {
 
   public Swerve(SwerveIO io) {
     this.io = io;
+    trajectoryHeadingController.enableContinuousInput(-Math.PI, Math.PI);
 
     rotationLockRequest.HeadingController =
         new PhoenixPIDController(
@@ -223,6 +245,8 @@ public class Swerve extends SubsystemBase {
 
       case TAXI -> SystemState.TAXIING;
 
+      case FOLLOW_TRAJECTORY -> SystemState.FOLLOWING_TRAJECTORY;
+
       case SET_MODULE_ROTATIONS -> {
         if (areModulesAtRotation()) {
           setWantedState(WantedState.IDLE);
@@ -252,6 +276,13 @@ public class Swerve extends SubsystemBase {
       case TAXIING -> taxiing();
 
       case SETTING_MODULE_ROTATIONS -> settingModuleRotations();
+
+      // Choreo owns drivetrain output while the trajectory command is scheduled.
+      case FOLLOWING_TRAJECTORY -> {
+        if (!DriverStation.isAutonomousEnabled()) {
+          stopTrajectory();
+        }
+      }
 
       case SYS_ID -> {}
 
@@ -298,7 +329,11 @@ public class Swerve extends SubsystemBase {
   }
 
   private void idling() {
-    io.setSwerveState(idleRequest);
+    if (DriverStation.isAutonomousEnabled()) {
+      applyTrajectoryStop();
+    } else {
+      io.setSwerveState(idleRequest);
+    }
   }
 
   private void taxiing() {
@@ -308,6 +343,92 @@ public class Swerve extends SubsystemBase {
   private void settingModuleRotations() {
     io.setSwerveState(
         absoluteModuleRotationRequest.withModuleRotations(wantedAbsoluteModuleRotations));
+  }
+
+  /** Estimated pose in the fixed blue-origin field coordinate system. */
+  public Pose2d getPose() {
+    return swerveInputs.Pose;
+  }
+
+  /** Choreo passes an already alliance-adjusted starting pose. */
+  public void resetOdometry(Pose2d pose) {
+    io.resetOdometry(pose);
+    // Keep the cached pose consistent until the next IO update.
+    swerveInputs.Pose = pose;
+  }
+
+  public void beginTrajectory() {
+    trajectoryXController.reset();
+    trajectoryYController.reset();
+    trajectoryHeadingController.reset();
+    applyTrajectoryStop();
+    setWantedState(WantedState.FOLLOW_TRAJECTORY);
+    Logger.recordOutput(SwerveConstants.LOG_PATH + "Choreo/Active", true);
+  }
+
+  /** Called by Choreo once per scheduler cycle, not by the teleop state machine. */
+  public void followTrajectory(SwerveSample sample) {
+    if (!DriverStation.isAutonomousEnabled() || wantedState != WantedState.FOLLOW_TRAJECTORY) {
+      return;
+    }
+
+    Pose2d pose = getPose();
+    if (pose == null) {
+      stopTrajectory();
+      return;
+    }
+    ChassisSpeeds speeds =
+        new ChassisSpeeds(
+            sample.vx + trajectoryXController.calculate(pose.getX(), sample.x),
+            sample.vy + trajectoryYController.calculate(pose.getY(), sample.y),
+            sample.omega
+                + trajectoryHeadingController.calculate(
+                    pose.getRotation().getRadians(), sample.heading));
+
+    if (!Double.isFinite(speeds.vxMetersPerSecond)
+        || !Double.isFinite(speeds.vyMetersPerSecond)
+        || !Double.isFinite(speeds.omegaRadiansPerSecond)) {
+      DriverStation.reportError("Non-finite Choreo drivetrain request; stopping", false);
+      stopTrajectory();
+      return;
+    }
+
+    // Keep force feedforward off until the Choreo robot model matches TunerConstants.
+    double[] forceX =
+        SwerveConstants.AUTO_USE_WHEEL_FORCE_FEEDFORWARD ? sample.moduleForcesX() : zeroWheelForces;
+    double[] forceY =
+        SwerveConstants.AUTO_USE_WHEEL_FORCE_FEEDFORWARD ? sample.moduleForcesY() : zeroWheelForces;
+    io.setSwerveState(
+        trajectoryRequest
+            .withSpeeds(speeds)
+            .withWheelForceFeedforwardsX(forceX)
+            .withWheelForceFeedforwardsY(forceY));
+
+    String logPath = SwerveConstants.LOG_PATH + "Choreo/";
+    Logger.recordOutput(logPath + "TargetPose", sample.getPose());
+    Logger.recordOutput(logPath + "ActualPose", pose);
+    Logger.recordOutput(logPath + "TargetSpeeds", speeds);
+    Logger.recordOutput(logPath + "XErrorMeters", sample.x - pose.getX());
+    Logger.recordOutput(logPath + "YErrorMeters", sample.y - pose.getY());
+    Logger.recordOutput(
+        logPath + "HeadingErrorRadians",
+        MathUtil.angleModulus(sample.heading - pose.getRotation().getRadians()));
+  }
+
+  /** Always clear both speed and wheel force requests, including after interruption. */
+  public void stopTrajectory() {
+    setWantedState(WantedState.IDLE);
+    applyTrajectoryStop();
+    Logger.recordOutput(SwerveConstants.LOG_PATH + "Choreo/Active", false);
+  }
+
+  private void applyTrajectoryStop() {
+    io.setSwerveState(
+        trajectoryRequest
+            .withSpeeds(new ChassisSpeeds())
+            .withWheelForceFeedforwardsX(zeroWheelForces)
+            .withWheelForceFeedforwardsY(zeroWheelForces));
+    Logger.recordOutput(SwerveConstants.LOG_PATH + "Choreo/TargetSpeeds", new ChassisSpeeds());
   }
 
   public void acceptControllerInput(

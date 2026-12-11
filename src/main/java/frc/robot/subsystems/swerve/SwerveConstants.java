@@ -99,6 +99,11 @@ public class SwerveConstants {
   public static final double DRIVE_KI = 0;
   public static final double DRIVE_KD = 0;
 
+  // Choreo pose tracking (initial gains, tune on the actual robot).
+  public static final double AUTO_TRANSLATION_KP = 2.0;
+  public static final double AUTO_HEADING_KP = 3.0;
+  public static final boolean AUTO_USE_WHEEL_FORCE_FEEDFORWARD = false;
+
   // Heading PID
   public static final double ROTATION_KP = 5;
   public static final double ROTATION_KI = 0;

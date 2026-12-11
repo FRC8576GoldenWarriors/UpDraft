@@ -6,24 +6,35 @@ package frc.robot;
 
 import com.ctre.phoenix6.swerve.SwerveModuleConstants;
 import edu.wpi.first.math.geometry.Rotation2d;
+import edu.wpi.first.wpilibj.DriverStation;
+import edu.wpi.first.wpilibj.smartdashboard.SendableChooser;
+import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
 import edu.wpi.first.wpilibj2.command.button.RobotModeTriggers;
+import frc.robot.autos.ChoreoAutos;
 import frc.robot.generated.TunerConstants;
 import frc.robot.subsystems.orca.Orca;
 import frc.robot.subsystems.orca.OrcaConstants;
 import frc.robot.subsystems.swerve.Swerve;
 import frc.robot.subsystems.swerve.SwerveIOCTRE;
+import java.util.function.Supplier;
 
 public class RobotContainer {
   private final CommandXboxController controller = new CommandXboxController(0);
   private final Orca orca;
   private final Swerve swerve;
+  private final ChoreoAutos choreoAutos;
+  private final SendableChooser<Supplier<Command>> autoChooser = new SendableChooser<>();
 
   public RobotContainer() {
     swerve = buildSwerveSubsystem();
     orca = buildOrcaSubsystem();
+    choreoAutos = new ChoreoAutos(swerve);
+    autoChooser.setDefaultOption("Do Nothing", Commands::none);
+    autoChooser.addOption("Choreo - SimplePath", choreoAutos::simplePath);
+    SmartDashboard.putData("Auto Chooser", autoChooser);
     configureBindings();
   }
 
@@ -32,44 +43,55 @@ public class RobotContainer {
     swerve.setDefaultCommand(
         swerve
             .runEnd(
-                () ->
+                () -> {
+                  if (DriverStation.isTeleopEnabled()) {
                     swerve.acceptControllerInput(
-                        controller.getLeftY(), controller.getLeftX(), controller.getRightX()),
+                        controller.getLeftY(), controller.getLeftX(), controller.getRightX());
+                  } else {
+                    swerve.acceptControllerInput(0, 0, 0);
+                  }
+                },
                 () -> swerve.acceptControllerInput(0, 0, 0))
             .withName("Accept Teleop Input"));
 
-    controller.start().onTrue(Commands.runOnce(swerve::zeroHeading).withName("Reset Heading"));
-
-    RobotModeTriggers.disabled()
-        .onTrue(
-            Commands.runOnce(() -> orca.setWantedState(Orca.WantedState.IDLE))
-                .ignoringDisable(true)
-                .withName("Idle"));
-
-    RobotModeTriggers.teleop()
-        .and(
-            () ->
-                orca.getWantedState() == Orca.WantedState.IDLE
-                    || orca.getWantedState() == Orca.WantedState.TELEOP)
-        .onTrue(
-            Commands.runOnce(() -> orca.setWantedState(Orca.WantedState.TELEOP))
-                .withName("Drive Teleop"));
+    controller
+        .start()
+        .and(RobotModeTriggers.teleop())
+        .onTrue(Commands.runOnce(swerve::zeroHeading, swerve).withName("Reset Heading"));
 
     if (OrcaConstants.USE_SYS_ID_MODE) {
       controller
           .rightBumper()
+          .and(RobotModeTriggers.teleop())
           .onTrue(
               Commands.runOnce(
                   () ->
                       orca.setWantedState(
                           OrcaConstants
                               .WANTED_SYS_ID_STATE))); // Im not sure whether to change this or not
-      controller.x().and(controller.a()).whileTrue(swerve.getDynamicForwardCommand());
-      controller.a().and(controller.b()).whileTrue(swerve.getDynamicReverseCommand());
-      controller.b().and(controller.y()).whileTrue(swerve.getQuasistaticForwardCommand());
-      controller.y().and(controller.x()).whileTrue(swerve.getQuasistaticReverseCommand());
+      controller
+          .x()
+          .and(controller.a())
+          .and(RobotModeTriggers.teleop())
+          .whileTrue(swerve.getDynamicForwardCommand());
+      controller
+          .a()
+          .and(controller.b())
+          .and(RobotModeTriggers.teleop())
+          .whileTrue(swerve.getDynamicReverseCommand());
+      controller
+          .b()
+          .and(controller.y())
+          .and(RobotModeTriggers.teleop())
+          .whileTrue(swerve.getQuasistaticForwardCommand());
+      controller
+          .y()
+          .and(controller.x())
+          .and(RobotModeTriggers.teleop())
+          .whileTrue(swerve.getQuasistaticReverseCommand());
       controller
           .leftBumper()
+          .and(RobotModeTriggers.teleop())
           .whileTrue(
               swerve
                   .getWheelRadiusCharacterizationCommand()
@@ -80,25 +102,34 @@ public class RobotContainer {
 
     controller
         .a()
+        .and(RobotModeTriggers.teleop())
         .onTrue(
             Commands.runOnce(() -> orca.setWantedState(Orca.WantedState.ROTATION_LOCK))
                 .beforeStarting(() -> swerve.setWantedRotation(new Rotation2d(Math.PI / 4)))
                 .withName("Rotation Lock"))
-        .onFalse(Commands.runOnce(() -> orca.setWantedState(Orca.WantedState.IDLE)));
+        .onFalse(
+            Commands.runOnce(() -> orca.setWantedState(Orca.WantedState.IDLE))
+                .onlyIf(DriverStation::isTeleopEnabled));
 
     controller
         .b()
+        .and(RobotModeTriggers.teleop())
         .onTrue(
             Commands.runOnce(() -> orca.setWantedState(Orca.WantedState.WHEEL_LOCK_WITH_X))
                 .withName("Wheel Lock With X"))
-        .onFalse(Commands.runOnce(() -> orca.setWantedState(Orca.WantedState.IDLE)));
+        .onFalse(
+            Commands.runOnce(() -> orca.setWantedState(Orca.WantedState.IDLE))
+                .onlyIf(DriverStation::isTeleopEnabled));
 
     controller
         .x()
+        .and(RobotModeTriggers.teleop())
         .onTrue(
             Commands.runOnce(() -> orca.setWantedState(Orca.WantedState.TAXI))
                 .withName("Drive Taxi"))
-        .onFalse(Commands.runOnce(() -> orca.setWantedState(Orca.WantedState.IDLE)));
+        .onFalse(
+            Commands.runOnce(() -> orca.setWantedState(Orca.WantedState.IDLE))
+                .onlyIf(DriverStation::isTeleopEnabled));
 
     // // Run SysId routines when holding back/start and X/Y.
     // // Note that each routine should be run exactly once in a single log.
@@ -110,8 +141,25 @@ public class RobotContainer {
   }
 
   public Command getAutonomousCommand() {
-    /* Run the routine selected from the auto chooser */
-    return null;
+    Supplier<Command> selected = autoChooser.getSelected();
+    return selected == null ? Commands.none() : selected.get();
+  }
+
+  public void prepareAutonomous() {
+    swerve.stopTrajectory();
+    orca.setWantedState(Orca.WantedState.AUTONOMOUS);
+  }
+
+  public void prepareTeleop() {
+    swerve.stopTrajectory();
+    swerve.acceptControllerInput(0, 0, 0);
+    orca.setWantedState(Orca.WantedState.TELEOP);
+    swerve.setWantedState(Swerve.WantedState.TELEOP);
+  }
+
+  public void prepareDisabled() {
+    swerve.stopTrajectory();
+    orca.setWantedState(Orca.WantedState.IDLE);
   }
 
   private Swerve buildSwerveSubsystem() {

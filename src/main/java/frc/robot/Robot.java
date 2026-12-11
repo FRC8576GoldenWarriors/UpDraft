@@ -74,7 +74,10 @@ public class Robot extends LoggedRobot {
   }
 
   @Override
-  public void disabledInit() {}
+  public void disabledInit() {
+    cancelAutonomous();
+    m_robotContainer.prepareDisabled();
+  }
 
   @Override
   public void disabledPeriodic() {}
@@ -84,6 +87,7 @@ public class Robot extends LoggedRobot {
 
   @Override
   public void autonomousInit() {
+    m_robotContainer.prepareAutonomous();
     m_autonomousCommand = m_robotContainer.getAutonomousCommand();
 
     if (m_autonomousCommand != null) {
@@ -95,12 +99,21 @@ public class Robot extends LoggedRobot {
   public void autonomousPeriodic() {}
 
   @Override
-  public void autonomousExit() {}
+  public void autonomousExit() {
+    cancelAutonomous();
+    m_robotContainer.prepareDisabled();
+  }
 
   @Override
   public void teleopInit() {
+    cancelAutonomous();
+    m_robotContainer.prepareTeleop();
+  }
+
+  private void cancelAutonomous() {
     if (m_autonomousCommand != null) {
       CommandScheduler.getInstance().cancel(m_autonomousCommand);
+      m_autonomousCommand = null;
     }
   }
 
@@ -113,6 +126,7 @@ public class Robot extends LoggedRobot {
   @Override
   public void testInit() {
     CommandScheduler.getInstance().cancelAll();
+    m_robotContainer.prepareDisabled();
   }
 
   @Override
