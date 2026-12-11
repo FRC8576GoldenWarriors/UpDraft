@@ -10,10 +10,13 @@ import static edu.wpi.first.units.Units.Meters;
 import static edu.wpi.first.units.Units.Radians;
 import static edu.wpi.first.units.Units.Volts;
 
+import choreo.trajectory.SwerveSample;
 import com.ctre.phoenix6.swerve.SwerveRequest;
 import com.ctre.phoenix6.swerve.utility.PhoenixPIDController;
 import edu.wpi.first.math.MathUtil;
+import edu.wpi.first.math.controller.PIDController;
 import edu.wpi.first.math.filter.SlewRateLimiter;
+import edu.wpi.first.math.geometry.Pose2d;
 import edu.wpi.first.math.geometry.Rotation2d;
 import edu.wpi.first.math.kinematics.ChassisSpeeds;
 import edu.wpi.first.units.measure.AngularVelocity;
@@ -48,6 +51,7 @@ public class Swerve extends SwerveStateMachine {
 
   public enum WantedState {
     TELEOP,
+    AUTO,
     ROTATION_LOCK,
     WHEEL_LOCK_WITH_X,
     IDLE,
@@ -61,6 +65,7 @@ public class Swerve extends SwerveStateMachine {
 
   private enum SystemState {
     TELOP_DRIVING,
+    AUTO_DRIVING,
     ROTATION_LOCKING,
     WHEEL_LOCKING_WITH_X,
     IDLING,
@@ -74,6 +79,10 @@ public class Swerve extends SwerveStateMachine {
   private double yController = 0.0;
 
   private double omegaController = 0.0;
+
+  private final PIDController autoXController = new PIDController(10.0, 0.0, 0.0);
+  private final PIDController autoYController = new PIDController(10.0, 0.0, 0.0);
+  private final PIDController autoHeadingController = new PIDController(7.5, 0.0, 0.0);
 
   private ChassisSpeeds wantedChassisSpeeds = SwerveConstants.ZERO_ROBOT_CHASSIS_SPEEDS;
 
@@ -130,6 +139,8 @@ public class Swerve extends SwerveStateMachine {
             SwerveConstants.ROTATION_KP, SwerveConstants.ROTATION_KI, SwerveConstants.ROTATION_KD);
 
     rotationLockRequest.HeadingController.enableContinuousInput(-Math.PI, Math.PI);
+
+    autoHeadingController.enableContinuousInput(-Math.PI, Math.PI);
 
     this.m_sysIdRoutineTranslation =
         new SysIdRoutine(
@@ -207,6 +218,8 @@ public class Swerve extends SwerveStateMachine {
     return switch (wantedState) {
       case TELEOP -> SystemState.TELOP_DRIVING;
 
+      case AUTO -> SystemState.AUTO_DRIVING;
+
       case ROTATION_LOCK -> SystemState.ROTATION_LOCKING;
 
       case WHEEL_LOCK_WITH_X -> SystemState.WHEEL_LOCKING_WITH_X;
@@ -234,6 +247,8 @@ public class Swerve extends SwerveStateMachine {
   private void applyStates() {
     switch (systemState) {
       case TELOP_DRIVING -> teleopDriving();
+
+      case AUTO_DRIVING -> autoDriving();
 
       case ROTATION_LOCKING -> rotationLocking();
 
@@ -268,6 +283,10 @@ public class Swerve extends SwerveStateMachine {
     wantedChassisSpeeds =
         getChassisSpeedsFromControllerInput(xController, yController, omegaController);
 
+    io.setSwerveState(teleopRequest.withSpeeds(wantedChassisSpeeds));
+  }
+
+  protected void autoDriving() {
     io.setSwerveState(teleopRequest.withSpeeds(wantedChassisSpeeds));
   }
 
@@ -315,6 +334,25 @@ public class Swerve extends SwerveStateMachine {
   public void setWantedAbsoluteModuleRotations(Rotation2d[] wantedAbsoluteRotations) {
     this.wantedAbsoluteModuleRotations = wantedAbsoluteRotations;
     setWantedState(WantedState.SET_MODULE_ROTATIONS);
+  }
+
+  public Pose2d getPose() {
+    return swerveInputs.Pose;
+  }
+
+  public void resetOdometry(Pose2d pose) {
+    io.resetOdometry(pose);
+  }
+
+  public void followTrajectory(SwerveSample sample) {
+    Pose2d pose = getPose();
+    wantedChassisSpeeds =
+        new ChassisSpeeds(
+            sample.vx + autoXController.calculate(pose.getX(), sample.x),
+            sample.vy + autoYController.calculate(pose.getY(), sample.y),
+            sample.omega
+                + autoHeadingController.calculate(pose.getRotation().getRadians(), sample.heading));
+    setWantedState(WantedState.AUTO);
   }
 
   public void zeroHeading() {

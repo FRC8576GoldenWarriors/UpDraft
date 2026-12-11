@@ -9,6 +9,7 @@ import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
 import edu.wpi.first.wpilibj2.command.button.RobotModeTriggers;
+import frc.robot.ChoreoAutos.AutoRoutines;
 import frc.robot.generated.TunerConstants;
 import frc.robot.subsystems.arm.Arm;
 import frc.robot.subsystems.arm.ArmIOTalonFX;
@@ -38,6 +39,7 @@ public class RobotContainer {
   private final Arm arm;
   private final Claw claw;
   private final Elevator elevator;
+  private final AutoRoutines autoRoutines;
 
   public RobotContainer() {
     swerve = buildSwerveSubsystem();
@@ -49,6 +51,7 @@ public class RobotContainer {
     elevator = buildElevatorSubsystem();
 
     orca = buildOrcaSubsystem();
+    autoRoutines = new AutoRoutines(swerve, orca);
     configureBindings();
   }
 
