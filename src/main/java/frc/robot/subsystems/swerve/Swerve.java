@@ -14,6 +14,7 @@ import com.ctre.phoenix6.swerve.SwerveRequest;
 import com.ctre.phoenix6.swerve.utility.PhoenixPIDController;
 import edu.wpi.first.math.MathUtil;
 import edu.wpi.first.math.filter.SlewRateLimiter;
+import edu.wpi.first.math.geometry.Pose2d;
 import edu.wpi.first.math.geometry.Rotation2d;
 import edu.wpi.first.math.geometry.Translation2d;
 import edu.wpi.first.math.kinematics.ChassisSpeeds;
@@ -60,7 +61,8 @@ public class Swerve extends LoggedSubsystem {
     SYS_ID_TRANSLATION,
     SYS_ID_STEER,
     SYS_ID_ROTATION,
-    WHEEL_RADIUS_CHARACTERIZATION;
+    WHEEL_RADIUS_CHARACTERIZATION,
+    ODOMETRY_TEST;
   }
 
   private enum SystemState {
@@ -111,6 +113,19 @@ public class Swerve extends LoggedSubsystem {
       new SetModuleRotationsAbsolute();
 
   private final SwerveRequest.Idle idleRequest = new SwerveRequest.Idle();
+
+  private final SwerveRequest.ApplyRobotSpeeds odometryTestDriveRequest =
+      new SwerveRequest.ApplyRobotSpeeds()
+          .withDesaturateWheelSpeeds(SwerveConstants.DESATURATE_WHEEL_SPEEDS)
+          .withDriveRequestType(SwerveConstants.DRIVE_REQUEST_TYPE)
+          .withSteerRequestType(SwerveConstants.STEER_REQUEST_TYPE);
+
+  private double odometryTestSelectedDistance = SwerveConstants.ODOMETRY_TEST_STEP;
+  private double odometryTestSelectedVelocity = SwerveConstants.ODOMETRY_TEST_STEP;
+
+  private Pose2d odometryTestStartPose = Pose2d.kZero;
+  private double odometryTestDistance = 0.0;
+  private double odometryTestTopSpeed = 0.0;
 
   private final SwerveRequest.SysIdSwerveTranslation m_translationCharacterization =
       new SwerveRequest.SysIdSwerveTranslation();
@@ -180,6 +195,8 @@ public class Swerve extends LoggedSubsystem {
                 },
                 null,
                 this));
+
+    recordOdometryTestSelection();
   }
 
   @Override
@@ -235,7 +252,11 @@ public class Swerve extends LoggedSubsystem {
         yield SystemState.SETTING_MODULE_ROTATIONS;
       }
 
-      case SYS_ID_TRANSLATION, SYS_ID_STEER, SYS_ID_ROTATION, WHEEL_RADIUS_CHARACTERIZATION ->
+      case SYS_ID_TRANSLATION,
+          SYS_ID_STEER,
+          SYS_ID_ROTATION,
+          WHEEL_RADIUS_CHARACTERIZATION,
+          ODOMETRY_TEST ->
           SystemState.SYS_ID;
 
       case IDLE -> SystemState.IDLING;
@@ -530,5 +551,151 @@ public class Swerve extends LoggedSubsystem {
     double[] positions = new double[4];
     Rotation2d lastAngle = Rotation2d.kZero;
     double gyroDelta = 0.0;
+  }
+
+  public void changeOdometryTestDistance(int steps) {
+    odometryTestSelectedDistance =
+        MathUtil.clamp(
+            odometryTestSelectedDistance + steps * SwerveConstants.ODOMETRY_TEST_STEP,
+            SwerveConstants.ODOMETRY_TEST_STEP,
+            SwerveConstants.ODOMETRY_TEST_MAX_DISTANCE_METERS);
+
+    announceOdometryTestSelection();
+  }
+
+  public void changeOdometryTestVelocity(int steps) {
+    odometryTestSelectedVelocity =
+        MathUtil.clamp(
+            odometryTestSelectedVelocity + steps * SwerveConstants.ODOMETRY_TEST_STEP,
+            SwerveConstants.ODOMETRY_TEST_STEP,
+            SwerveConstants.ODOMETRY_TEST_MAX_VELOCITY_METERS_PER_SEC);
+
+    announceOdometryTestSelection();
+  }
+
+  private void recordOdometryTestSelection() {
+    record("OdometryTest/SelectedDistanceMeters", odometryTestSelectedDistance);
+    record("OdometryTest/SelectedVelocityMetersPerSec", odometryTestSelectedVelocity);
+  }
+
+  // Shows the selection in AdvantageScope and in the Driver Station messages box
+  private void announceOdometryTestSelection() {
+    recordOdometryTestSelection();
+
+    DriverStation.reportWarning(
+        "Odometry test set to "
+            + odometryTestSelectedDistance
+            + " m at "
+            + odometryTestSelectedVelocity
+            + " m/s",
+        false);
+  }
+
+  // xDirection and yDirection are 1, 0 or -1 along the drivetrain's own X and Y
+  public Command getOdometryTestCommand(double xDirection, double yDirection) {
+    final Rotation2d wheelAngle = (yDirection == 0.0) ? Rotation2d.kZero : Rotation2d.kCCW_90deg;
+    final SetModuleRotationsAbsolute alignRequest =
+        new SetModuleRotationsAbsolute()
+            .withModuleRotations(new Rotation2d[] {wheelAngle, wheelAngle, wheelAngle, wheelAngle});
+
+    return Commands.sequence(
+            // Point all the wheels the way the robot will drive, moving on after the timeout if
+            // they are only close
+            Commands.run(
+                    () -> {
+                      io.setSwerveState(alignRequest);
+                      record("OdometryTest/Phase", "ALIGNING");
+                    },
+                    this)
+                .until(() -> areModulesAtOdometryTestRotation(wheelAngle))
+                .withTimeout(SwerveConstants.ODOMETRY_TEST_ALIGN_TIMEOUT),
+
+            // Hold the wheels there a little longer so they finish turning before the robot moves
+            Commands.run(
+                    () -> {
+                      io.setSwerveState(alignRequest);
+                      record("OdometryTest/Phase", "WAITING");
+                    },
+                    this)
+                .withTimeout(SwerveConstants.ODOMETRY_TEST_ALIGN_WAIT),
+
+            // Reset the position to (0, 0) so the pose shows only this run. The heading is kept
+            // because driving with the sticks depends on it. Then lock in the distance and speed.
+            Commands.runOnce(
+                () -> {
+                  io.resetTranslation();
+                  odometryTestStartPose =
+                      new Pose2d(Translation2d.kZero, swerveInputs.Pose.getRotation());
+                  odometryTestDistance = odometryTestSelectedDistance;
+                  odometryTestTopSpeed = odometryTestSelectedVelocity;
+                }),
+
+            // Command the full speed right away with no ramp, every wheel pointing the same way
+            // and no turning, until odometry says the robot went the wanted distance
+            Commands.run(
+                    () -> {
+                      io.setSwerveState(
+                          odometryTestDriveRequest.withSpeeds(
+                              new ChassisSpeeds(
+                                  xDirection * odometryTestTopSpeed,
+                                  yDirection * odometryTestTopSpeed,
+                                  0.0)));
+
+                      recordOdometryTest(odometryTestTopSpeed, xDirection, yDirection);
+                      record("OdometryTest/Phase", "DRIVING");
+                    },
+                    this)
+                .until(() -> getOdometryTestTraveled() >= odometryTestDistance),
+
+            // Stop and keep logging until the button is released
+            Commands.run(
+                () -> {
+                  stopOdometryTest();
+                  recordOdometryTest(0.0, xDirection, yDirection);
+                  record("OdometryTest/Phase", "STOPPED");
+                },
+                this))
+
+        // Brake as soon as the button is released, even in the middle of a run
+        .finallyDo(this::stopOdometryTest);
+  }
+
+  // The drive motors hold zero speed, which brakes the robot instead of letting it coast
+  private void stopOdometryTest() {
+    io.setSwerveState(
+        odometryTestDriveRequest.withSpeeds(SwerveConstants.ZERO_ROBOT_CHASSIS_SPEEDS));
+  }
+
+  private void recordOdometryTest(double wantedSpeed, double xDirection, double yDirection) {
+    final Pose2d poseFromStart = swerveInputs.Pose.relativeTo(odometryTestStartPose);
+
+    record("OdometryTest/WantedDistanceMeters", odometryTestDistance);
+    record("OdometryTest/WantedTopSpeedMetersPerSec", odometryTestTopSpeed);
+    record("OdometryTest/OdometryDistanceMeters", getOdometryTestTraveled());
+    record("OdometryTest/WantedVelocityMetersPerSec", wantedSpeed);
+    record(
+        "OdometryTest/MeasuredVelocityMetersPerSec",
+        swerveInputs.Speeds.vxMetersPerSecond * xDirection
+            + swerveInputs.Speeds.vyMetersPerSecond * yDirection);
+    record(
+        "OdometryTest/SidewaysDriftMeters",
+        xDirection * poseFromStart.getY() - yDirection * poseFromStart.getX());
+    record("OdometryTest/HeadingDriftDegrees", poseFromStart.getRotation().getDegrees());
+  }
+
+  private double getOdometryTestTraveled() {
+    return swerveInputs.Pose.getTranslation().getDistance(odometryTestStartPose.getTranslation());
+  }
+
+  private boolean areModulesAtOdometryTestRotation(Rotation2d wheelAngle) {
+    for (ModuleIOInputsAutoLogged module : moduleInputs) {
+      final double errorDegrees = module.currentState.angle.minus(wheelAngle).getDegrees();
+
+      if (Math.abs(errorDegrees) > SwerveConstants.SETTING_MODULE_ROTATION_TOLERANCE.in(Degrees)) {
+        return false;
+      }
+    }
+
+    return true;
   }
 }

@@ -10,6 +10,7 @@ import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
 import edu.wpi.first.wpilibj2.command.button.RobotModeTriggers;
+import edu.wpi.first.wpilibj2.command.button.Trigger;
 import frc.robot.generated.TunerConstants;
 import frc.robot.subsystems.orca.Orca;
 import frc.robot.subsystems.orca.Orca.WantedState;
@@ -34,11 +35,59 @@ public class RobotContainer {
 
     configureDefaultBindings();
 
-    if (OrcaConstants.USE_SYS_ID_MODE) {
+    if (OrcaConstants.USE_ODOMETRY_TEST_MODE) {
+      configureOdometryTestBindings();
+    } else if (OrcaConstants.USE_SYS_ID_MODE) {
       configureSysIDBindings();
     } else {
       configureOrcaBindings();
     }
+  }
+
+  private void configureOdometryTestBindings() {
+    // D-pad up and down change the distance by 0.5 m
+    controller
+        .povUp()
+        .onTrue(
+            Commands.runOnce(() -> swerve.changeOdometryTestDistance(1))
+                .ignoringDisable(true)
+                .withName("OdometryTestLongerDistance"));
+    controller
+        .povDown()
+        .onTrue(
+            Commands.runOnce(() -> swerve.changeOdometryTestDistance(-1))
+                .ignoringDisable(true)
+                .withName("OdometryTestShorterDistance"));
+
+    // D-pad right and left change the speed by 0.5 m/s
+    controller
+        .povRight()
+        .onTrue(
+            Commands.runOnce(() -> swerve.changeOdometryTestVelocity(1))
+                .ignoringDisable(true)
+                .withName("OdometryTestFaster"));
+    controller
+        .povLeft()
+        .onTrue(
+            Commands.runOnce(() -> swerve.changeOdometryTestVelocity(-1))
+                .ignoringDisable(true)
+                .withName("OdometryTestSlower"));
+
+    // Hold a face button to drive that way: Y forward, A backward, X left, B right.
+    // This robot drives the opposite way to the commanded X and Y, so the signs are flipped.
+    bindOdometryTest(controller.y(), -1, 0, "TestOdometryForward");
+    bindOdometryTest(controller.a(), 1, 0, "TestOdometryBackward");
+    bindOdometryTest(controller.x(), 0, -1, "TestOdometryLeft");
+    bindOdometryTest(controller.b(), 0, 1, "TestOdometryRight");
+  }
+
+  // Releasing goes straight back to teleop, which holds the wheels still. IDLE would let the
+  // robot coast.
+  private void bindOdometryTest(Trigger button, double xDirection, double yDirection, String name) {
+    button
+        .onTrue(orca.commandWantedState(WantedState.ODOMETRY_TEST, "OdometryTest"))
+        .whileTrue(orca.testOdometry(xDirection, yDirection).withName(name))
+        .onFalse(orca.commandWantedState(WantedState.TELEOP));
   }
 
   private void configureDefaultBindings() {

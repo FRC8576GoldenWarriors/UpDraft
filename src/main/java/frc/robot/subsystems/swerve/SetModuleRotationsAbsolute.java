@@ -43,16 +43,12 @@ public class SetModuleRotationsAbsolute implements SwerveRequest {
 
   private static Rotation2d calculateTargetModulePosition(
       Rotation2d currentPosition, final Rotation2d targetPosition) {
-    final double currentAngle = currentPosition.getDegrees();
-    final double targetAngle = targetPosition.getDegrees();
-    final double error = targetAngle - currentAngle;
+    final double error = targetPosition.minus(currentPosition).getDegrees();
 
     if (Math.abs(error) <= 90) {
       return targetPosition;
     }
 
-    final double newTargetAngle = targetAngle - Math.copySign(90, error);
-
-    return Rotation2d.fromDegrees(newTargetAngle);
+    return targetPosition.minus(Rotation2d.fromDegrees(Math.copySign(90, error)));
   }
 }

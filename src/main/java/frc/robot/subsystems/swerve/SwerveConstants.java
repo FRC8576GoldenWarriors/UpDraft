@@ -35,7 +35,7 @@ public class SwerveConstants {
   public static final String LOG_PATH = "Drive/";
   public static final String[] MODULE_NAMES = {"FrontLeft", "FrontRight", "BackLeft", "BackRight"};
 
-  public static final Frequency FAST_UPDATE_FREQUENCY = Hertz.of(100);
+  public static final Frequency FAST_UPDATE_FREQUENCY = Hertz.of(50);
   public static final Frequency SLOW_UPDATE_FREQUENCY = Hertz.of(0);
   public static final Frequency OPTIMIZED_UPDATE_FREQUENCY = Hertz.of(0);
 
@@ -62,6 +62,7 @@ public class SwerveConstants {
     Rotation2d.fromDegrees(-135),
     Rotation2d.fromDegrees(-45)
   };
+
   public static final Angle SETTING_MODULE_ROTATION_TOLERANCE = Degrees.of(1);
 
   public static final Rotation2d BLUE_PERSPECTIVE_ROTATION = Rotation2d.kZero;
@@ -113,7 +114,7 @@ public class SwerveConstants {
   // ==========================================
   // Odometry & Vision Pose Estimation
   // ==========================================
-  public static final Frequency ODOMETRY_FREQUENCY = Hertz.of(250);
+  public static final Frequency ODOMETRY_FREQUENCY = Hertz.of(100);
 
   public static final Matrix<N3, N1> DRIVETRAIN_BASE_STANDARD_DEVIATIONS =
       VecBuilder.fill(0.1, 0.1, 0.001);
@@ -147,4 +148,14 @@ public class SwerveConstants {
   // Wheel Radius
   public static final double WHEEL_RADIUS_RAMP_RATE = 0.05;
   public static final double WHEEL_RADIUS_MAX_VELOCITY = 0.25;
+
+  // Odometry Test
+  // Each D-pad press changes the distance (meters) or the speed (meters per second) by this much
+  public static final double ODOMETRY_TEST_STEP = 0.5;
+  public static final double ODOMETRY_TEST_MAX_DISTANCE_METERS = 5.0;
+  public static final double ODOMETRY_TEST_MAX_VELOCITY_METERS_PER_SEC = 3.0;
+
+  public static final Time ODOMETRY_TEST_ALIGN_TIMEOUT = Seconds.of(1.0);
+  // Extra time the wheels are held pointed before the robot starts to move
+  public static final Time ODOMETRY_TEST_ALIGN_WAIT = Seconds.of(0.5);
 }

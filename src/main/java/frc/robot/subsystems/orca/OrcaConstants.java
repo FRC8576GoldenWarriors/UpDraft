@@ -7,6 +7,9 @@ public class OrcaConstants {
 
   public static String LOG_PATH = "Orca/";
 
+  // Gives the controller only the odometry test bindings and takes priority over SysId mode
+  public static final boolean USE_ODOMETRY_TEST_MODE = true;
+
   public static final boolean USE_SYS_ID_MODE = true;
   public static final WantedState WANTED_SYS_ID_STATE = WantedState.SYS_ID_TRANSLATION;
 

@@ -41,7 +41,8 @@ public class Orca extends SubsystemBase {
     SYS_ID_TRANSLATION,
     SYS_ID_STEER,
     SYS_ID_ROTATION,
-    WHEEL_RADIUS_CHARACTERIZATION;
+    WHEEL_RADIUS_CHARACTERIZATION,
+    ODOMETRY_TEST;
   }
 
   private enum SystemState {
@@ -55,7 +56,8 @@ public class Orca extends SubsystemBase {
     SYS_ID_TRANSLATION,
     SYS_ID_STEER,
     SYS_ID_ROTATION,
-    WHEEL_RADIUS_CHARACTERIZATION;
+    WHEEL_RADIUS_CHARACTERIZATION,
+    ODOMETRY_TEST;
   }
 
   private WantedState wantedState = WantedState.IDLE;
@@ -116,6 +118,7 @@ public class Orca extends SubsystemBase {
       case SYS_ID_STEER -> SystemState.SYS_ID_STEER;
       case SYS_ID_ROTATION -> SystemState.SYS_ID_ROTATION;
       case WHEEL_RADIUS_CHARACTERIZATION -> SystemState.WHEEL_RADIUS_CHARACTERIZATION;
+      case ODOMETRY_TEST -> SystemState.ODOMETRY_TEST;
       default -> SystemState.IDLE;
     };
   }
@@ -132,6 +135,7 @@ public class Orca extends SubsystemBase {
       case SYS_ID_STEER -> sysIdSteer();
       case SYS_ID_ROTATION -> sysIdRotation();
       case WHEEL_RADIUS_CHARACTERIZATION -> wheelRadiusCharacterization();
+      case ODOMETRY_TEST -> odometryTest();
       default -> idling();
     }
   }
@@ -172,12 +176,20 @@ public class Orca extends SubsystemBase {
     swerve.setWantedState(Swerve.WantedState.WHEEL_RADIUS_CHARACTERIZATION);
   }
 
+  private void odometryTest() {
+    swerve.setWantedState(Swerve.WantedState.ODOMETRY_TEST);
+  }
+
   public void resetSwerveHeading() {
     swerve.zeroHeading();
   }
 
   public Command characterizeWheelRadius() {
     return swerve.getWheelRadiusCharacterizationCommand();
+  }
+
+  public Command testOdometry(double xDirection, double yDirection) {
+    return swerve.getOdometryTestCommand(xDirection, yDirection);
   }
 
   public void setWantedRotation(Rotation2d wantedRotation) {

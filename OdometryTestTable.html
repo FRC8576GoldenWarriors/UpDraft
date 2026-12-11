@@ -1,0 +1,688 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Odometry Test Table</title>
+<style>
+  :root {
+    --bg: #f4f5f7;
+    --card: #ffffff;
+    --text: #171a1f;
+    --muted: #5a6472;
+    --line: #d5dae2;
+    --accent: #8a6100;
+    --accent-bg: #fdf4dc;
+    --good: #17693a;
+    --good-bg: #e3f4e8;
+    --ok: #7a5200;
+    --ok-bg: #fcf0cf;
+    --bad: #a8281c;
+    --bad-bg: #fce6e3;
+    --focus: #1d5fd1;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #111418;
+      --card: #1a1e25;
+      --text: #eceff3;
+      --muted: #9ba6b4;
+      --line: #2d343f;
+      --accent: #e6b84a;
+      --accent-bg: #2e2610;
+      --good: #7fe0a1;
+      --good-bg: #14301f;
+      --ok: #f0cb62;
+      --ok-bg: #382d0f;
+      --bad: #ff9d91;
+      --bad-bg: #3c1a17;
+      --focus: #7fb0ff;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  main { max-width: 980px; margin: 0 auto; padding: 24px 16px 48px; }
+  h1 { font-size: 1.7rem; line-height: 1.2; margin: 0 0 4px; text-wrap: balance; }
+  h2 { font-size: 1.05rem; margin: 0 0 10px; }
+  .lede { color: var(--muted); margin: 0 0 20px; max-width: 65ch; }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 16px 18px;
+    margin-bottom: 16px;
+  }
+  ol.steps { margin: 0; padding-left: 1.3em; }
+  ol.steps li { margin: 4px 0; }
+  kbd {
+    font: inherit;
+    font-weight: 600;
+    border: 1px solid var(--line);
+    border-bottom-width: 2px;
+    border-radius: 5px;
+    padding: 0 6px;
+    background: var(--bg);
+    white-space: nowrap;
+  }
+  .settings { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 14px 18px; }
+  .field.wide { grid-column: 1 / -1; }
+  .seg { flex-wrap: wrap; }
+  label.field, fieldset.field { display: block; border: 0; padding: 0; margin: 0; min-width: 0; }
+  .field .name, .field legend { display: block; font-weight: 600; font-size: 0.92rem; margin-bottom: 4px; padding: 0; }
+  input[type="text"] {
+    width: 100%;
+    font: inherit;
+    color: var(--text);
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 7px;
+    padding: 7px 9px;
+  }
+  input[type="text"]:focus-visible, button:focus-visible, .seg input:focus-visible + span {
+    outline: 2px solid var(--focus);
+    outline-offset: 1px;
+  }
+  .hint { color: var(--muted); font-size: 0.86rem; margin: 10px 0 0; }
+  .seg { display: inline-flex; border: 1px solid var(--line); border-radius: 7px; overflow: hidden; }
+  .seg label { cursor: pointer; }
+  .seg input { position: absolute; opacity: 0; pointer-events: none; }
+  .seg span { display: block; padding: 7px 14px; border-left: 1px solid var(--line); }
+  .seg label:first-child span { border-left: 0; }
+  .seg input:checked + span { background: var(--accent-bg); color: var(--accent); font-weight: 700; }
+  .next {
+    border-left: 4px solid var(--accent);
+    background: var(--accent-bg);
+    border-radius: 6px;
+    padding: 10px 14px;
+    margin-bottom: 16px;
+  }
+  .next strong { color: var(--accent); }
+  .table-wrap { overflow-x: auto; }
+  table { border-collapse: collapse; width: 100%; min-width: 560px; }
+  th, td { border: 1px solid var(--line); padding: 8px; text-align: center; vertical-align: top; }
+  thead th { background: var(--bg); font-size: 0.95rem; }
+  th.corner { text-align: left; font-weight: 500; color: var(--muted); font-size: 0.82rem; line-height: 1.3; }
+  th[scope="row"] { background: var(--bg); white-space: nowrap; }
+  th .big { display: block; font-size: 1.05rem; }
+  th .sub { display: block; color: var(--muted); font-weight: 400; font-size: 0.8rem; }
+  td.cell input { text-align: center; font-variant-numeric: tabular-nums; }
+  .pct { font-size: 1.25rem; font-weight: 700; font-variant-numeric: tabular-nums; margin-top: 6px; }
+  .diff { color: var(--muted); font-size: 0.8rem; min-height: 1.2em; }
+  td.cell.good { background: var(--good-bg); } td.cell.good .pct { color: var(--good); }
+  td.cell.ok { background: var(--ok-bg); } td.cell.ok .pct { color: var(--ok); }
+  td.cell.bad { background: var(--bad-bg); } td.cell.bad .pct { color: var(--bad); }
+  td.cell.empty .pct { color: var(--muted); font-weight: 400; }
+  td.avg, tr.avg td, tr.avg th { background: var(--bg); font-variant-numeric: tabular-nums; font-weight: 600; vertical-align: middle; }
+  .legend { display: flex; flex-wrap: wrap; gap: 6px 16px; color: var(--muted); font-size: 0.86rem; margin: 10px 0 0; padding: 0; list-style: none; }
+  .legend i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; border: 1px solid var(--line); margin-right: 6px; vertical-align: -1px; }
+  .summary { font-variant-numeric: tabular-nums; margin: 0; }
+  .actions { display: flex; flex-wrap: wrap; gap: 10px; }
+  button {
+    font: inherit;
+    font-weight: 600;
+    color: var(--text);
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 7px;
+    padding: 8px 14px;
+    cursor: pointer;
+  }
+  button:hover { border-color: var(--muted); }
+  button.danger { color: var(--bad); }
+  .radius { display: grid; grid-template-columns: minmax(180px, 240px) 1fr; gap: 14px 20px; align-items: end; }
+  .radius output { font-size: 1.1rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+  @media (max-width: 560px) { .radius { grid-template-columns: 1fr; } }
+  footer { color: var(--muted); font-size: 0.86rem; margin-top: 18px; }
+  code { font-family: ui-monospace, Consolas, monospace; font-size: 0.9em; overflow-wrap: anywhere; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Odometry test table</h1>
+  <p class="lede">Type in how far the robot really went. The table works out the % error against how far it was told to go.</p>
+
+  <section class="card" aria-labelledby="how">
+    <h2 id="how">One run</h2>
+    <ol class="steps">
+      <li>Set the distance with <kbd>D-pad ↑</kbd> <kbd>↓</kbd> and the speed with <kbd>D-pad →</kbd> <kbd>←</kbd>. Each press changes it by 0.5. The Driver Station messages box shows what is set.</li>
+      <li>Put tape on the floor at the bumper edge on the side the robot will drive toward.</li>
+      <li>Hold the button for the direction until the robot stops by itself, then let go: <kbd>Y</kbd> forward, <kbd>A</kbd> backward, <kbd>X</kbd> left, <kbd>B</kbd> right. Letting go early brakes and cancels the run.</li>
+      <li>Measure from the tape to the same bumper edge and type it in the matching box below.</li>
+      <li>Hold the opposite button to drive back, then do the next run.</li>
+    </ol>
+  </section>
+
+  <section class="card" aria-labelledby="setup">
+    <h2 id="setup">Setup</h2>
+    <div class="settings">
+      <fieldset class="field wide">
+        <legend>Direction driven</legend>
+        <div class="seg" id="directions">
+          <label><input type="radio" name="direction" value="forward"><span>forward</span></label>
+          <label><input type="radio" name="direction" value="backward"><span>backward</span></label>
+          <label><input type="radio" name="direction" value="left"><span>left</span></label>
+          <label><input type="radio" name="direction" value="right"><span>right</span></label>
+        </div>
+      </fieldset>
+      <label class="field">
+        <span class="name">Distances (m)</span>
+        <input type="text" id="distances" autocomplete="off" spellcheck="false">
+      </label>
+      <label class="field">
+        <span class="name">Speeds (m/s)</span>
+        <input type="text" id="speeds" autocomplete="off" spellcheck="false">
+      </label>
+      <fieldset class="field">
+        <legend>Tape measure reads in</legend>
+        <div class="seg" id="units">
+          <label><input type="radio" name="unit" value="in"><span>inches</span></label>
+          <label><input type="radio" name="unit" value="cm"><span>cm</span></label>
+          <label><input type="radio" name="unit" value="m"><span>meters</span></label>
+        </div>
+      </fieldset>
+    </div>
+    <p class="hint">List the distances and speeds you are testing. Each direction keeps its own table. In inches you can also type feet and inches, like <code>6' 7.5</code>.</p>
+  </section>
+
+  <div class="next" id="next" role="status"></div>
+
+  <section class="card" aria-labelledby="results">
+    <h2 id="results">Measured distance and % error</h2>
+    <div class="table-wrap">
+      <table id="grid"></table>
+    </div>
+    <ul class="legend">
+      <li><i style="background: var(--good-bg)"></i>within 1%</li>
+      <li><i style="background: var(--ok-bg)"></i>within 3%</li>
+      <li><i style="background: var(--bad-bg)"></i>more than 3%</li>
+      <li>+ means the robot went too far, − means it stopped short</li>
+    </ul>
+    <p class="summary hint" id="summary"></p>
+  </section>
+
+  <section class="card" aria-labelledby="radius-title">
+    <h2 id="radius-title">Wheel radius fix</h2>
+    <div class="radius">
+      <label class="field">
+        <span class="name">Wheel radius in the code (in)</span>
+        <input type="text" id="radius" inputmode="decimal" autocomplete="off">
+      </label>
+      <div>
+        <output id="radius-out"></output>
+        <p class="hint" style="margin-top: 4px">If every box is off by about the same %, the wheel radius in <code>TunerConstants.java</code> is off by that much. Use only the slowest runs for this. Faster runs slip and slide past the target while braking, which is not a wheel radius problem.</p>
+      </div>
+    </div>
+  </section>
+
+  <div class="actions">
+    <button type="button" id="copy">Copy for a spreadsheet</button>
+    <button type="button" id="csv">Download CSV</button>
+    <button type="button" id="clear" class="danger">Clear this table</button>
+  </div>
+
+  <footer>
+    % error = (measured − told) ÷ told × 100. Everything you type is saved in this browser on this computer.
+    <span id="status" role="status"></span>
+  </footer>
+</main>
+
+<script>
+"use strict";
+
+var STORAGE_KEY = "odometryTestTable.v1";
+var METERS_PER = { "in": 0.0254, "cm": 0.01, "m": 1 };
+var UNIT_DECIMALS = { "in": 2, "cm": 1, "m": 3 };
+
+var DIRECTIONS = {
+  forward: { button: "Y" },
+  backward: { button: "A" },
+  left: { button: "X" },
+  right: { button: "B" }
+};
+
+function defaultState() {
+  return {
+    distances: [1, 1.5, 2, 2.5, 3],
+    speeds: [0.5, 1, 1.5, 2],
+    unit: "in",
+    radius: "1.944",
+    direction: "forward",
+    entries: {}
+  };
+}
+
+// "1, 2, 3" -> [1, 2, 3]. Keeps the typed order and drops anything that is not a positive number.
+function parseList(text) {
+  var out = [];
+  String(text).split(/[,;\s]+/).forEach(function (part) {
+    var n = Number(part.replace(",", "."));
+    if (part !== "" && isFinite(n) && n > 0 && out.indexOf(n) === -1) out.push(n);
+  });
+  return out;
+}
+
+// Returns meters, null when the box is empty, or NaN when it cannot be read.
+function parseMeasurement(text, unit) {
+  var t = String(text).trim().toLowerCase();
+  if (t === "") return null;
+
+  if (unit === "in") {
+    // 6' 7.5   or   6ft 7.5in   or   6'
+    var feet = t.match(/^(\d+(?:\.\d+)?)\s*(?:'|ft|feet)\s*(?:(\d+(?:\.\d+)?)\s*(?:"|in|inches)?)?$/);
+    if (feet) return (Number(feet[1]) * 12 + Number(feet[2] || 0)) * METERS_PER["in"];
+
+    // 78 1/2
+    var fraction = t.match(/^(\d+)\s+(\d+)\s*\/\s*(\d+)\s*(?:"|in|inches)?$/);
+    if (fraction && Number(fraction[3]) !== 0) {
+      return (Number(fraction[1]) + Number(fraction[2]) / Number(fraction[3])) * METERS_PER["in"];
+    }
+  }
+
+  var plain = t.replace(/\s*(?:"|in|inches|cm|m|meters)$/, "");
+  if (plain.indexOf(".") === -1) plain = plain.replace(",", ".");
+  if (!/^\d+(?:\.\d+)?$/.test(plain)) return NaN;
+  return Number(plain) * METERS_PER[unit];
+}
+
+function percentError(measuredMeters, toldMeters) {
+  return (measuredMeters - toldMeters) / toldMeters * 100;
+}
+
+function formatLength(meters, unit) {
+  return (meters / METERS_PER[unit]).toFixed(UNIT_DECIMALS[unit]);
+}
+
+function trimNumber(text) {
+  return String(Number(text));
+}
+
+function formatPercent(value) {
+  var rounded = Math.abs(value).toFixed(2);
+  if (Number(rounded) === 0) return "0.00%";
+  return (value > 0 ? "+" : "−") + rounded + "%";
+}
+
+function gradeFor(percent) {
+  // Grade the same two-decimal number that is shown, so exactly 3.00% counts as within 3%
+  var size = Math.round(Math.abs(percent) * 100) / 100;
+  return size <= 1 ? "good" : size <= 3 ? "ok" : "bad";
+}
+
+function keyFor(direction, distance, speed) {
+  return direction + "|" + distance + "|" + speed;
+}
+
+// Tables saved before directions existed were all forward runs.
+function migrateEntries(entries) {
+  var out = {};
+  Object.keys(entries).forEach(function (key) {
+    out[key.split("|").length === 2 ? "forward|" + key : key] = entries[key];
+  });
+  return out;
+}
+
+function average(values) {
+  if (values.length === 0) return null;
+  return values.reduce(function (sum, v) { return sum + v; }, 0) / values.length;
+}
+
+// Every run for the direction being shown, in the order the table is meant to be run (row by row).
+function collectRuns(state) {
+  var runs = [];
+  state.distances.forEach(function (distance) {
+    state.speeds.forEach(function (speed) {
+      var entry = state.entries[keyFor(state.direction, distance, speed)];
+      var filled = entry && typeof entry.meters === "number" && isFinite(entry.meters);
+      runs.push({
+        distance: distance,
+        speed: speed,
+        meters: filled ? entry.meters : null,
+        percent: filled ? percentError(entry.meters, distance) : null
+      });
+    });
+  });
+  return runs;
+}
+
+function suggestedRadius(currentRadius, averagePercent) {
+  return currentRadius * (1 + averagePercent / 100);
+}
+
+function buildExport(state, separator) {
+  var runs = collectRuns(state);
+  var header = ["Distance"].concat(state.speeds.map(function (s) { return s + " m/s"; }));
+  var lines = ["% error (real vs told) driving " + state.direction, header.join(separator)];
+  var measured = ["Measured distance (" + state.unit + ")", header.join(separator)];
+
+  state.distances.forEach(function (distance) {
+    var errorRow = [distance + " m"];
+    var measuredRow = [distance + " m"];
+    state.speeds.forEach(function (speed) {
+      var run = runs.filter(function (r) { return r.distance === distance && r.speed === speed; })[0];
+      errorRow.push(run.percent === null ? "" : run.percent.toFixed(2));
+      measuredRow.push(run.meters === null ? "" : formatLength(run.meters, state.unit));
+    });
+    lines.push(errorRow.join(separator));
+    measured.push(measuredRow.join(separator));
+  });
+
+  return lines.concat([""], measured).join("\n");
+}
+
+if (typeof document !== "undefined") {
+  (function () {
+    var state = defaultState();
+
+    try {
+      var saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
+      if (saved && Array.isArray(saved.distances) && Array.isArray(saved.speeds)) {
+        state.distances = saved.distances.length ? saved.distances : state.distances;
+        state.speeds = saved.speeds.length ? saved.speeds : state.speeds;
+        state.unit = METERS_PER[saved.unit] ? saved.unit : state.unit;
+        state.radius = typeof saved.radius === "string" ? saved.radius : state.radius;
+        state.direction = DIRECTIONS[saved.direction] ? saved.direction : state.direction;
+        state.entries = saved.entries && typeof saved.entries === "object" ? migrateEntries(saved.entries) : {};
+      }
+    } catch (error) {
+      // Storage is blocked or the saved data is unreadable. Start fresh.
+    }
+
+    function save() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (error) {
+        // Nothing to do. The page still works, it just will not remember.
+      }
+    }
+
+    var grid = document.getElementById("grid");
+    var distancesInput = document.getElementById("distances");
+    var speedsInput = document.getElementById("speeds");
+    var radiusInput = document.getElementById("radius");
+    var status = document.getElementById("status");
+
+    function el(tag, className, text) {
+      var node = document.createElement(tag);
+      if (className) node.className = className;
+      if (text !== undefined) node.textContent = text;
+      return node;
+    }
+
+    function renderTable() {
+      grid.textContent = "";
+
+      var head = el("thead");
+      var headRow = el("tr");
+      var corner = el("th", "corner", "Told distance ↓   Speed →");
+      corner.scope = "col";
+      headRow.appendChild(corner);
+      state.speeds.forEach(function (speed) {
+        var th = el("th", "", speed + " m/s");
+        th.scope = "col";
+        headRow.appendChild(th);
+      });
+      var avgHead = el("th", "", "Average");
+      avgHead.scope = "col";
+      headRow.appendChild(avgHead);
+      head.appendChild(headRow);
+      grid.appendChild(head);
+
+      var body = el("tbody");
+      state.distances.forEach(function (distance) {
+        var row = el("tr");
+        var rowHead = el("th");
+        rowHead.scope = "row";
+        rowHead.appendChild(el("span", "big", distance + " m"));
+        if (state.unit !== "m") {
+          rowHead.appendChild(el("span", "sub", "= " + formatLength(distance, state.unit) + " " + state.unit));
+        }
+        row.appendChild(rowHead);
+
+        state.speeds.forEach(function (speed) {
+          var key = keyFor(state.direction, distance, speed);
+          var cell = el("td", "cell empty");
+          cell.dataset.key = key;
+
+          var input = el("input");
+          input.type = "text";
+          input.inputMode = "decimal";
+          input.autocomplete = "off";
+          input.placeholder = state.unit;
+          input.setAttribute("aria-label", "Measured distance driving " + state.direction + " for " + distance + " m at " + speed + " m/s, in " + state.unit);
+          var entry = state.entries[key];
+          if (entry && typeof entry.text === "string") input.value = entry.text;
+          input.addEventListener("input", function () { onMeasurement(key, distance, input.value); });
+          input.addEventListener("keydown", function (event) {
+            if (event.key !== "Enter") return;
+            var inputs = Array.prototype.slice.call(grid.querySelectorAll("td.cell input"));
+            var next = inputs[inputs.indexOf(input) + 1];
+            if (next) next.focus();
+          });
+
+          cell.appendChild(input);
+          cell.appendChild(el("div", "pct", "—"));
+          cell.appendChild(el("div", "diff"));
+          row.appendChild(cell);
+        });
+
+        var rowAvg = el("td", "avg");
+        rowAvg.dataset.rowAvg = distance;
+        row.appendChild(rowAvg);
+        body.appendChild(row);
+      });
+
+      var avgRow = el("tr", "avg");
+      var avgRowHead = el("th", "", "Average");
+      avgRowHead.scope = "row";
+      avgRow.appendChild(avgRowHead);
+      state.speeds.forEach(function (speed) {
+        var td = el("td");
+        td.dataset.colAvg = speed;
+        avgRow.appendChild(td);
+      });
+      var overall = el("td");
+      overall.dataset.overall = "1";
+      avgRow.appendChild(overall);
+      body.appendChild(avgRow);
+      grid.appendChild(body);
+
+      state.distances.forEach(function (distance) {
+        state.speeds.forEach(function (speed) { paintCell(keyFor(state.direction, distance, speed), distance); });
+      });
+      paintSummaries();
+    }
+
+    function paintCell(key, distance) {
+      var cell = grid.querySelector('td.cell[data-key="' + key + '"]');
+      if (!cell) return;
+      var entry = state.entries[key];
+      var pct = cell.querySelector(".pct");
+      var diff = cell.querySelector(".diff");
+
+      cell.className = "cell empty";
+      if (!entry || entry.text === undefined || String(entry.text).trim() === "") {
+        pct.textContent = "—";
+        diff.textContent = "";
+        return;
+      }
+      if (typeof entry.meters !== "number" || !isFinite(entry.meters)) {
+        pct.textContent = "?";
+        diff.textContent = "not a number";
+        return;
+      }
+
+      var percent = percentError(entry.meters, distance);
+      var off = Math.abs(entry.meters - distance);
+      cell.className = "cell " + gradeFor(percent);
+      pct.textContent = formatPercent(percent);
+      diff.textContent = Number(formatLength(off, state.unit)) === 0
+        ? "on target"
+        : (entry.meters > distance ? "long by " : "short by ") + formatLength(off, state.unit) + " " + state.unit;
+    }
+
+    function paintSummaries() {
+      var runs = collectRuns(state);
+      var filled = runs.filter(function (r) { return r.percent !== null; });
+
+      function show(node, values) {
+        var avg = average(values);
+        node.textContent = avg === null ? "—" : formatPercent(avg);
+      }
+
+      state.distances.forEach(function (distance) {
+        var node = grid.querySelector('[data-row-avg="' + distance + '"]');
+        if (node) show(node, filled.filter(function (r) { return r.distance === distance; }).map(function (r) { return r.percent; }));
+      });
+      state.speeds.forEach(function (speed) {
+        var node = grid.querySelector('[data-col-avg="' + speed + '"]');
+        if (node) show(node, filled.filter(function (r) { return r.speed === speed; }).map(function (r) { return r.percent; }));
+      });
+      var overallNode = grid.querySelector("[data-overall]");
+      var overall = average(filled.map(function (r) { return r.percent; }));
+      if (overallNode) overallNode.textContent = overall === null ? "—" : formatPercent(overall);
+
+      var summary = document.getElementById("summary");
+      if (filled.length === 0) {
+        summary.textContent = "No runs filled in yet.";
+      } else {
+        var worst = filled.reduce(function (a, b) { return Math.abs(b.percent) > Math.abs(a.percent) ? b : a; });
+        summary.textContent = filled.length + " of " + runs.length + " runs filled in. Average " + formatPercent(overall)
+          + ". Biggest miss " + formatPercent(worst.percent) + " at " + worst.distance + " m and " + worst.speed + " m/s.";
+      }
+
+      var next = document.getElementById("next");
+      var todo = runs.filter(function (r) { return r.percent === null; })[0];
+      next.textContent = "";
+      if (todo) {
+        next.appendChild(document.createTextNode("Next run: set the robot to "));
+        next.appendChild(el("strong", "", todo.distance + " m"));
+        next.appendChild(document.createTextNode(" at "));
+        next.appendChild(el("strong", "", todo.speed + " m/s"));
+        next.appendChild(document.createTextNode(" with the D-pad, then hold "));
+        next.appendChild(el("strong", "", DIRECTIONS[state.direction].button));
+        next.appendChild(document.createTextNode(" to drive " + state.direction + "."));
+      } else {
+        next.textContent = "Every " + state.direction + " run is filled in.";
+      }
+
+      var out = document.getElementById("radius-out");
+      var radius = Number(String(state.radius).replace(",", "."));
+      if (overall === null || !isFinite(radius) || radius <= 0) {
+        out.textContent = "Fill in some runs to get a suggested radius.";
+      } else {
+        out.textContent = "Suggested radius: " + suggestedRadius(radius, overall).toFixed(3) + " in";
+      }
+    }
+
+    function onMeasurement(key, distance, text) {
+      var meters = parseMeasurement(text, state.unit);
+      if (meters === null) {
+        delete state.entries[key];
+      } else {
+        state.entries[key] = { text: text, unit: state.unit, meters: isNaN(meters) ? null : meters };
+      }
+      save();
+      paintCell(key, distance);
+      paintSummaries();
+    }
+
+    function onListChange(input, field) {
+      var list = parseList(input.value);
+      if (list.length === 0) {
+        input.value = state[field].join(", ");
+        return;
+      }
+      state[field] = list;
+      input.value = list.join(", ");
+      save();
+      renderTable();
+    }
+
+    function onUnitChange(unit) {
+      Object.keys(state.entries).forEach(function (key) {
+        var entry = state.entries[key];
+        if (typeof entry.meters === "number" && isFinite(entry.meters)) {
+          entry.text = trimNumber(formatLength(entry.meters, unit));
+          entry.unit = unit;
+        }
+      });
+      state.unit = unit;
+      save();
+      renderTable();
+    }
+
+    function flash(message) {
+      status.textContent = " " + message;
+      setTimeout(function () { status.textContent = ""; }, 2500);
+    }
+
+    distancesInput.value = state.distances.join(", ");
+    speedsInput.value = state.speeds.join(", ");
+    radiusInput.value = state.radius;
+    document.querySelectorAll('input[name="unit"]').forEach(function (radio) {
+      radio.checked = radio.value === state.unit;
+      radio.addEventListener("change", function () { if (radio.checked) onUnitChange(radio.value); });
+    });
+    document.querySelectorAll('input[name="direction"]').forEach(function (radio) {
+      radio.checked = radio.value === state.direction;
+      radio.addEventListener("change", function () {
+        if (!radio.checked) return;
+        state.direction = radio.value;
+        save();
+        renderTable();
+      });
+    });
+    distancesInput.addEventListener("change", function () { onListChange(distancesInput, "distances"); });
+    speedsInput.addEventListener("change", function () { onListChange(speedsInput, "speeds"); });
+    radiusInput.addEventListener("input", function () { state.radius = radiusInput.value; save(); paintSummaries(); });
+
+    document.getElementById("copy").addEventListener("click", function () {
+      var text = buildExport(state, "\t");
+      function fallback() {
+        var area = el("textarea");
+        area.value = text;
+        document.body.appendChild(area);
+        area.select();
+        var ok = false;
+        try { ok = document.execCommand("copy"); } catch (error) { ok = false; }
+        document.body.removeChild(area);
+        flash(ok ? "Copied. Paste it into a spreadsheet." : "Could not copy. Use Download CSV instead.");
+      }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(function () { flash("Copied. Paste it into a spreadsheet."); }, fallback);
+      } else {
+        fallback();
+      }
+    });
+
+    document.getElementById("csv").addEventListener("click", function () {
+      var blob = new Blob([buildExport(state, ",")], { type: "text/csv" });
+      var link = el("a");
+      link.href = URL.createObjectURL(blob);
+      link.download = "odometry-test-" + state.direction + ".csv";
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      setTimeout(function () { URL.revokeObjectURL(link.href); }, 1000);
+    });
+
+    document.getElementById("clear").addEventListener("click", function () {
+      if (!confirm("Clear every measurement for driving " + state.direction + "?")) return;
+      Object.keys(state.entries).forEach(function (key) {
+        if (key.indexOf(state.direction + "|") === 0) delete state.entries[key];
+      });
+      save();
+      renderTable();
+    });
+
+    renderTable();
+  })();
+}
+</script>
+</body>
+</html>
