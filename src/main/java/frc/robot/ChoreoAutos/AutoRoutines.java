@@ -50,8 +50,7 @@ public class AutoRoutines {
     RobotModeTriggers.autonomous().whileTrue(autoChooser.selectedCommandScheduler());
   }
 
-  // Go through Orca so its periodic doesn't override the intake back to IDLE every loop.
-  // Orca's INTAKING state also handles moving to PICKUP_CORAL once the cradle is holding.
+
   private Command runIntake() {
     return Commands.startEnd(
         () -> orca.setWantedState(Orca.WantedState.INTAKE),
