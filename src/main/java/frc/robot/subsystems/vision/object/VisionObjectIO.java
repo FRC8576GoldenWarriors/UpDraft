@@ -1,9 +1,6 @@
 package frc.robot.subsystems.vision.object;
 
 import edu.wpi.first.math.geometry.Translation2d;
-import edu.wpi.first.units.measure.Angle;
-import edu.wpi.first.units.measure.Dimensionless;
-import edu.wpi.first.units.measure.Distance;
 import frc.robot.subsystems.vision.VisionIO;
 import org.littletonrobotics.junction.AutoLog;
 
@@ -30,11 +27,13 @@ public interface VisionObjectIO extends VisionIO {
     public ObjectDetection[] objectDetections = new ObjectDetection[0];
   }
 
+  // NOTE: AdvantageKit cannot serialize WPILib unit Measures inside records, so units are encoded
+  // in the field names and primitives are used instead.
   public record ObjectDetection(
       GamePiece gamePiece,
-      Angle horizontalAngle,
-      Angle verticalAngle,
-      Dimensionless targetArea,
+      double horizontalAngleDegrees,
+      double verticalAngleDegrees,
+      double targetAreaPercent,
       Translation2d corner1,
       Translation2d corner2,
       Translation2d corner3,
@@ -43,6 +42,6 @@ public interface VisionObjectIO extends VisionIO {
   public record ObjectPoseEstimation(
       GamePiece gamePiece,
       Translation2d fieldRelativeObjectTranslation,
-      Distance objectDistance,
-      Angle angleToObject) {}
+      double objectDistanceMeters,
+      double angleToObjectRadians) {}
 }

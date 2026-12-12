@@ -36,7 +36,7 @@ public class LoggedSubsystem extends SubsystemBase {
   private final HashSet<StatusSignal<Current>> subsystemSupplyCurrentSignals = new HashSet<>();
   private static final CopyOnWriteArraySet<StatusSignal<Current>> allSubsystemSupplyCurrentSignals =
       new CopyOnWriteArraySet<>();
-  private final StringBuilder pathBuilder;
+  private final String logPath;
 
   public LoggedSubsystem(
       String logPath, StatusSignal<Current>[] currentSignals, boolean skipCurrentSignalCheck) {
@@ -48,7 +48,7 @@ public class LoggedSubsystem extends SubsystemBase {
               + " requires current signals to log. Ensure you are passing appropriate current signals to log. "
               + "Otherwise pass true in the constructor to skip the current signal check.");
 
-    this.pathBuilder = new StringBuilder(logPath);
+    this.logPath = logPath;
     if (!skipCurrentSignalCheck) this.addToPowerLogging(currentSignals);
   }
 
@@ -58,8 +58,7 @@ public class LoggedSubsystem extends SubsystemBase {
 
   public LoggedTunableDouble newSubsystemLoggedTunableDouble(
       String dashboardKey, Consumer<Double> onChangeAction, boolean subsystemTuningMode) {
-    return new LoggedTunableDouble(
-        pathBuilder.append(dashboardKey).toString(), onChangeAction, subsystemTuningMode);
+    return new LoggedTunableDouble(logPath + dashboardKey, onChangeAction, subsystemTuningMode);
   }
 
   private void addToPowerLogging(StatusSignal<Current>[] signals) {
@@ -130,7 +129,7 @@ public class LoggedSubsystem extends SubsystemBase {
    * @param inputs The inputs to log or update.
    */
   public void processInputs(String key, LoggableInputs inputs) {
-    Logger.processInputs(pathBuilder.append(key).toString(), inputs);
+    Logger.processInputs(logPath + key, inputs);
     this.recordPowerData();
   }
 
@@ -148,7 +147,7 @@ public class LoggedSubsystem extends SubsystemBase {
    * @param value The value of the field.
    */
   public void record(String key, byte[] value) {
-    Logger.recordOutput(pathBuilder.append(key).toString(), value);
+    Logger.recordOutput(logPath + key, value);
   }
 
   /**
@@ -163,7 +162,7 @@ public class LoggedSubsystem extends SubsystemBase {
    * @param value The wanted state to log.
    */
   public <E extends Enum<E> & LoggedWantedState> void recordWantedState(E value) {
-    this.record(pathBuilder.append("WantedState").toString(), value);
+    this.record("WantedState", value);
   }
 
   /**
@@ -178,7 +177,7 @@ public class LoggedSubsystem extends SubsystemBase {
    * @param value The system state to log.
    */
   public <E extends Enum<E> & LoggedSystemState> void recordSystemState(E value) {
-    this.record(pathBuilder.append("SystemState").toString(), value);
+    this.record("SystemState", value);
   }
 
   /**
@@ -195,7 +194,7 @@ public class LoggedSubsystem extends SubsystemBase {
    * @param value The value of the field.
    */
   public void record(String key, byte[][] value) {
-    Logger.recordOutput(pathBuilder.append(key).toString(), value);
+    Logger.recordOutput(logPath + key, value);
   }
 
   /**
@@ -212,7 +211,7 @@ public class LoggedSubsystem extends SubsystemBase {
    * @param value The value of the field.
    */
   public void record(String key, boolean value) {
-    Logger.recordOutput(pathBuilder.append(key).toString(), value);
+    Logger.recordOutput(logPath + key, value);
   }
 
   /**
@@ -229,7 +228,7 @@ public class LoggedSubsystem extends SubsystemBase {
    * @param value The value of the field.
    */
   public void record(String key, BooleanSupplier value) {
-    Logger.recordOutput(pathBuilder.append(key).toString(), value);
+    Logger.recordOutput(logPath + key, value);
   }
 
   /**
@@ -246,7 +245,7 @@ public class LoggedSubsystem extends SubsystemBase {
    * @param value The value of the field.
    */
   public void record(String key, boolean[] value) {
-    Logger.recordOutput(pathBuilder.append(key).toString(), value);
+    Logger.recordOutput(logPath + key, value);
   }
 
   /**
@@ -263,7 +262,7 @@ public class LoggedSubsystem extends SubsystemBase {
    * @param value The value of the field.
    */
   public void record(String key, boolean[][] value) {
-    Logger.recordOutput(pathBuilder.append(key).toString(), value);
+    Logger.recordOutput(logPath + key, value);
   }
 
   /**
@@ -280,7 +279,7 @@ public class LoggedSubsystem extends SubsystemBase {
    * @param value The value of the field.
    */
   public void record(String key, int value) {
-    Logger.recordOutput(pathBuilder.append(key).toString(), value);
+    Logger.recordOutput(logPath + key, value);
   }
 
   /**
@@ -297,7 +296,7 @@ public class LoggedSubsystem extends SubsystemBase {
    * @param value The value of the field.
    */
   public void record(String key, IntSupplier value) {
-    Logger.recordOutput(pathBuilder.append(key).toString(), value);
+    Logger.recordOutput(logPath + key, value);
   }
 
   /**
@@ -314,7 +313,7 @@ public class LoggedSubsystem extends SubsystemBase {
    * @param value The value of the field.
    */
   public void record(String key, int[] value) {
-    Logger.recordOutput(pathBuilder.append(key).toString(), value);
+    Logger.recordOutput(logPath + key, value);
   }
 
   /**
@@ -331,7 +330,7 @@ public class LoggedSubsystem extends SubsystemBase {
    * @param value The value of the field.
    */
   public void record(String key, int[][] value) {
-    Logger.recordOutput(pathBuilder.append(key).toString(), value);
+    Logger.recordOutput(logPath + key, value);
   }
 
   /**
@@ -348,7 +347,7 @@ public class LoggedSubsystem extends SubsystemBase {
    * @param value The value of the field.
    */
   public void record(String key, long value) {
-    Logger.recordOutput(pathBuilder.append(key).toString(), value);
+    Logger.recordOutput(logPath + key, value);
   }
 
   /**
@@ -365,7 +364,7 @@ public class LoggedSubsystem extends SubsystemBase {
    * @param value The value of the field.
    */
   public void record(String key, LongSupplier value) {
-    Logger.recordOutput(pathBuilder.append(key).toString(), value);
+    Logger.recordOutput(logPath + key, value);
   }
 
   /**
@@ -382,7 +381,7 @@ public class LoggedSubsystem extends SubsystemBase {
    * @param value The value of the field.
    */
   public void record(String key, long[] value) {
-    Logger.recordOutput(pathBuilder.append(key).toString(), value);
+    Logger.recordOutput(logPath + key, value);
   }
 
   /**
@@ -399,7 +398,7 @@ public class LoggedSubsystem extends SubsystemBase {
    * @param value The value of the field.
    */
   public void record(String key, long[][] value) {
-    Logger.recordOutput(pathBuilder.append(key).toString(), value);
+    Logger.recordOutput(logPath + key, value);
   }
 
   /**
@@ -416,7 +415,7 @@ public class LoggedSubsystem extends SubsystemBase {
    * @param value The value of the field.
    */
   public void record(String key, float value) {
-    Logger.recordOutput(pathBuilder.append(key).toString(), value);
+    Logger.recordOutput(logPath + key, value);
   }
 
   /**
@@ -432,7 +431,7 @@ public class LoggedSubsystem extends SubsystemBase {
    * @param unit The unit of the value.
    */
   public void record(String key, float value, Unit unit) {
-    Logger.recordOutput(pathBuilder.append(key).toString(), value, unit);
+    Logger.recordOutput(logPath + key, value, unit);
   }
 
   /**
@@ -448,7 +447,7 @@ public class LoggedSubsystem extends SubsystemBase {
    * @param unit The unit of the value.
    */
   public void record(String key, float value, String unit) {
-    Logger.recordOutput(pathBuilder.append(key).toString(), value, unit);
+    Logger.recordOutput(logPath + key, value, unit);
   }
 
   /**
@@ -465,7 +464,7 @@ public class LoggedSubsystem extends SubsystemBase {
    * @param value The value of the field.
    */
   public void record(String key, float[] value) {
-    Logger.recordOutput(pathBuilder.append(key).toString(), value);
+    Logger.recordOutput(logPath + key, value);
   }
 
   /**
@@ -482,7 +481,7 @@ public class LoggedSubsystem extends SubsystemBase {
    * @param value The value of the field.
    */
   public void record(String key, float[][] value) {
-    Logger.recordOutput(pathBuilder.append(key).toString(), value);
+    Logger.recordOutput(logPath + key, value);
   }
 
   /**
@@ -499,7 +498,7 @@ public class LoggedSubsystem extends SubsystemBase {
    * @param value The value of the field.
    */
   public void record(String key, double value) {
-    Logger.recordOutput(pathBuilder.append(key).toString(), value);
+    Logger.recordOutput(logPath + key, value);
   }
 
   /**
@@ -515,7 +514,7 @@ public class LoggedSubsystem extends SubsystemBase {
    * @param unit The unit of the value.
    */
   public void record(String key, double value, Unit unit) {
-    Logger.recordOutput(pathBuilder.append(key).toString(), value, unit);
+    Logger.recordOutput(logPath + key, value, unit);
   }
 
   /**
@@ -530,7 +529,7 @@ public class LoggedSubsystem extends SubsystemBase {
    * @param value The value of the field.
    */
   public void record(String key, double value, String unit) {
-    Logger.recordOutput(pathBuilder.append(key).toString(), value, unit);
+    Logger.recordOutput(logPath + key, value, unit);
   }
 
   /**
@@ -547,7 +546,7 @@ public class LoggedSubsystem extends SubsystemBase {
    * @param value The value of the field.
    */
   public void record(String key, DoubleSupplier value) {
-    Logger.recordOutput(pathBuilder.append(key).toString(), value);
+    Logger.recordOutput(logPath + key, value);
   }
 
   /**
@@ -564,7 +563,7 @@ public class LoggedSubsystem extends SubsystemBase {
    * @param value The value of the field.
    */
   public void record(String key, double[] value) {
-    Logger.recordOutput(pathBuilder.append(key).toString(), value);
+    Logger.recordOutput(logPath + key, value);
   }
 
   /**
@@ -581,7 +580,7 @@ public class LoggedSubsystem extends SubsystemBase {
    * @param value The value of the field.
    */
   public void record(String key, double[][] value) {
-    Logger.recordOutput(pathBuilder.append(key).toString(), value);
+    Logger.recordOutput(logPath + key, value);
   }
 
   /**
@@ -598,7 +597,7 @@ public class LoggedSubsystem extends SubsystemBase {
    * @param value The value of the field.
    */
   public void record(String key, String value) {
-    Logger.recordOutput(pathBuilder.append(key).toString(), value);
+    Logger.recordOutput(logPath + key, value);
   }
 
   /**
@@ -615,7 +614,7 @@ public class LoggedSubsystem extends SubsystemBase {
    * @param value The value of the field.
    */
   public void record(String key, String[] value) {
-    Logger.recordOutput(pathBuilder.append(key).toString(), value);
+    Logger.recordOutput(logPath + key, value);
   }
 
   /**
@@ -632,7 +631,7 @@ public class LoggedSubsystem extends SubsystemBase {
    * @param value The value of the field.
    */
   public void record(String key, String[][] value) {
-    Logger.recordOutput(pathBuilder.append(key).toString(), value);
+    Logger.recordOutput(logPath + key, value);
   }
 
   /**
@@ -650,7 +649,7 @@ public class LoggedSubsystem extends SubsystemBase {
    * @param value The value of the field.
    */
   public <E extends Enum<E>> void record(String key, E value) {
-    Logger.recordOutput(pathBuilder.append(key).toString(), value);
+    Logger.recordOutput(logPath + key, value);
   }
 
   /**
@@ -668,7 +667,7 @@ public class LoggedSubsystem extends SubsystemBase {
    * @param value The value of the field.
    */
   public <E extends Enum<E>> void record(String key, E[] value) {
-    Logger.recordOutput(pathBuilder.append(key).toString(), value);
+    Logger.recordOutput(logPath + key, value);
   }
 
   /**
@@ -686,7 +685,7 @@ public class LoggedSubsystem extends SubsystemBase {
    * @param value The value of the field.
    */
   public <E extends Enum<E>> void record(String key, E[][] value) {
-    Logger.recordOutput(pathBuilder.append(key).toString(), value);
+    Logger.recordOutput(logPath + key, value);
   }
 
   /**
@@ -702,7 +701,7 @@ public class LoggedSubsystem extends SubsystemBase {
    * @param value The value of the field.
    */
   public <U extends Unit> void record(String key, Measure<U> value) {
-    Logger.recordOutput(pathBuilder.append(key).toString(), value);
+    Logger.recordOutput(logPath + key, value);
   }
 
   /**
@@ -723,7 +722,7 @@ public class LoggedSubsystem extends SubsystemBase {
    * @param value The value of the field.
    */
   public <T> void record(String key, Struct<T> struct, T value) {
-    Logger.recordOutput(pathBuilder.append(key).toString(), struct, value);
+    Logger.recordOutput(logPath + key, struct, value);
   }
 
   /**
@@ -745,7 +744,7 @@ public class LoggedSubsystem extends SubsystemBase {
    */
   @SafeVarargs
   public final <T> void record(String key, Struct<T> struct, T... value) {
-    Logger.recordOutput(pathBuilder.append(key).toString(), struct, value);
+    Logger.recordOutput(logPath + key, struct, value);
   }
 
   /**
@@ -764,7 +763,7 @@ public class LoggedSubsystem extends SubsystemBase {
    * @param value The value of the field.
    */
   public <T> void record(String key, Struct<T> struct, T[][] value) {
-    Logger.recordOutput(pathBuilder.append(key).toString(), struct, value);
+    Logger.recordOutput(logPath + key, struct, value);
   }
 
   /**
@@ -783,7 +782,7 @@ public class LoggedSubsystem extends SubsystemBase {
    */
   public <T, MessageType extends ProtoMessage<?>> void record(
       String key, Protobuf<T, MessageType> proto, T value) {
-    Logger.recordOutput(pathBuilder.append(key).toString(), proto, value);
+    Logger.recordOutput(logPath + key, proto, value);
   }
 
   /**
@@ -799,7 +798,7 @@ public class LoggedSubsystem extends SubsystemBase {
    * @param value The value of the field.
    */
   public <T extends WPISerializable> void record(String key, T value) {
-    Logger.recordOutput(pathBuilder.append(key).toString(), value);
+    Logger.recordOutput(logPath + key, value);
   }
 
   /**
@@ -816,7 +815,7 @@ public class LoggedSubsystem extends SubsystemBase {
    */
   @SafeVarargs
   public final <T extends StructSerializable> void record(String key, T... value) {
-    Logger.recordOutput(pathBuilder.append(key).toString(), value);
+    Logger.recordOutput(logPath + key, value);
   }
 
   /**
@@ -832,7 +831,7 @@ public class LoggedSubsystem extends SubsystemBase {
    * @param value The value of the field.
    */
   public <T extends StructSerializable> void record(String key, T[][] value) {
-    Logger.recordOutput(pathBuilder.append(key).toString(), value);
+    Logger.recordOutput(logPath + key, value);
   }
 
   /**
@@ -848,7 +847,7 @@ public class LoggedSubsystem extends SubsystemBase {
    * @param value The value of the field.
    */
   public <R extends Record> void record(String key, R value) {
-    Logger.recordOutput(pathBuilder.append(key).toString(), value);
+    Logger.recordOutput(logPath + key, value);
   }
 
   /**
@@ -865,7 +864,7 @@ public class LoggedSubsystem extends SubsystemBase {
    */
   @SafeVarargs
   public final <R extends Record> void record(String key, R... value) {
-    Logger.recordOutput(pathBuilder.append(key).toString(), value);
+    Logger.recordOutput(logPath + key, value);
   }
 
   /**
@@ -881,7 +880,7 @@ public class LoggedSubsystem extends SubsystemBase {
    * @param value The value of the field.
    */
   public <R extends Record> void record(String key, R[][] value) {
-    Logger.recordOutput(pathBuilder.append(key).toString(), value);
+    Logger.recordOutput(logPath + key, value);
   }
 
   /**
@@ -896,7 +895,7 @@ public class LoggedSubsystem extends SubsystemBase {
    * @param value The value of the field.
    */
   public void record(String key, LoggedMechanism2d value) {
-    Logger.recordOutput(pathBuilder.append(key).toString(), value);
+    Logger.recordOutput(logPath + key, value);
   }
 
   /**
@@ -908,7 +907,7 @@ public class LoggedSubsystem extends SubsystemBase {
    * @param value The color value to record.
    */
   public void record(String key, Color value) {
-    Logger.recordOutput(pathBuilder.append(key).toString(), value);
+    Logger.recordOutput(logPath + key, value);
   }
 
   /**
@@ -929,7 +928,6 @@ public class LoggedSubsystem extends SubsystemBase {
    * @param value The value of the field.
    */
   public <T extends StructSerializable> void recordOutput(String key, ArrayList<T> value) {
-    Logger.recordOutput(
-        pathBuilder.append(key).toString(), value.toArray(new Pose2d[value.size()]));
+    Logger.recordOutput(logPath + key, value.toArray(new Pose2d[value.size()]));
   }
 }

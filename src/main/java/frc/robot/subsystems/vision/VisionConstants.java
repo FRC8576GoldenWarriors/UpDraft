@@ -20,7 +20,7 @@ public class VisionConstants {
 
     public static final double MAX_Z_VALUE_METERS = 1;
 
-    public static final Distance MIN_DISTANCE_FROM_CAMERA_TO_TAG = Meters.of(0.25);
+    public static final Distance MIN_DISTANCE_FROM_CAMERA_TO_TAG = Meters.of(0.05);
     public static final Distance MAX_DISTANCE_FROM_CAMERA_TO_TAG = Meters.of(3);
 
     public static final Distance MIN_XY_STDDEVS = Meters.of(0.001);

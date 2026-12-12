@@ -115,8 +115,8 @@ public class SwerveConstants {
 
   // ==========================================
   // Odometry & Vision Pose Estimation
-  // ==========================================
-  public static final Frequency ODOMETRY_FREQUENCY = Hertz.of(250);
+  // ==========================================`
+  public static final Frequency ODOMETRY_FREQUENCY = Hertz.of(100);
 
   public static final Matrix<N3, N1> DRIVETRAIN_BASE_STANDARD_DEVIATIONS =
       VecBuilder.fill(0.1, 0.1, Degrees.of(0.01).in(Radians));

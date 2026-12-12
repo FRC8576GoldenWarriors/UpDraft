@@ -323,9 +323,9 @@ public class VisionObjectIOLimelight implements VisionObjectIO {
 
     for (int i = 0; i + 11 < checkedObjectDetectionArray.length; i += 12) {
       GamePiece gamePiece = convertIDToGamePiece((int) checkedObjectDetectionArray[i]);
-      Angle horizontalAngle = Degrees.of(checkedObjectDetectionArray[i + 1]);
-      Angle verticalAngle = Degrees.of(checkedObjectDetectionArray[i + 2]);
-      Dimensionless targetArea = Percent.of(checkedObjectDetectionArray[i + 3]);
+      double horizontalAngleDegrees = checkedObjectDetectionArray[i + 1];
+      double verticalAngleDegrees = checkedObjectDetectionArray[i + 2];
+      double targetAreaPercent = checkedObjectDetectionArray[i + 3];
       Translation2d corner1 =
           new Translation2d(checkedObjectDetectionArray[i + 4], checkedObjectDetectionArray[i + 5]);
       Translation2d corner2 =
@@ -339,9 +339,9 @@ public class VisionObjectIOLimelight implements VisionObjectIO {
       objectDetectionObservations.add(
           new ObjectDetection(
               gamePiece,
-              horizontalAngle,
-              verticalAngle,
-              targetArea,
+              horizontalAngleDegrees,
+              verticalAngleDegrees,
+              targetAreaPercent,
               corner1,
               corner2,
               corner3,

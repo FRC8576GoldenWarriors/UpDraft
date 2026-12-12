@@ -3,9 +3,6 @@ package frc.robot.subsystems.vision.apriltag;
 import edu.wpi.first.math.geometry.Pose3d;
 import edu.wpi.first.units.measure.Angle;
 import edu.wpi.first.units.measure.AngularVelocity;
-import edu.wpi.first.units.measure.Dimensionless;
-import edu.wpi.first.units.measure.Distance;
-import edu.wpi.first.units.measure.Time;
 import frc.robot.subsystems.vision.VisionIO;
 import org.littletonrobotics.junction.AutoLog;
 
@@ -36,35 +33,39 @@ public interface VisionAprilTagIO extends VisionIO {
     public StandardDeviation[] standardDeviations = new StandardDeviation[0];
   }
 
+  // NOTE: AdvantageKit cannot serialize WPILib unit Measures (Angle, Distance, Time, ...) inside
+  // records. Every record logged through Logger.processInputs/recordOutput must only contain
+  // primitives, enums, Strings, WPILib geometry/structs, or other such records. Units are encoded
+  // in the field names instead.
   public record AprilTag(
       int id,
-      Angle horizontalAngle,
-      Angle verticalAngle,
-      Dimensionless tagArea,
-      Distance distToCamera,
-      Distance distToRobot,
-      Dimensionless ambiguity) {}
+      double horizontalAngleDegrees,
+      double verticalAngleDegrees,
+      double tagAreaPercent,
+      double distToCameraMeters,
+      double distToRobotMeters,
+      double ambiguityPercent) {}
 
   public record PoseObservation(
       ObservationMethod observationMethod,
       Pose3d megaTagPose3d,
-      Time megaTagLatencyCompensatedTimestamp,
-      Time megaTagRawTimestamp,
-      Time megaTagTotalLatency,
+      double megaTagLatencyCompensatedTimestampSeconds,
+      double megaTagRawTimestampSeconds,
+      double megaTagTotalLatencySeconds,
       int megaTagTotalTagCount,
       double megaTagTagSpan,
-      Distance megaTagAverageTagDistanceFromCamera,
-      Dimensionless megaTagAverageTagArea) {}
+      double megaTagAverageTagDistanceFromCameraMeters,
+      double megaTagAverageTagAreaPercent) {}
 
   public record StandardDeviation(
       ObservationMethod observationMethod,
-      Distance xDev,
-      Distance yDev,
-      Distance zDev,
-      Angle rollDev,
-      Angle pitchDev,
-      Angle yawDev,
-      Time timestamp) {}
+      double xDevMeters,
+      double yDevMeters,
+      double zDevMeters,
+      double rollDevDegrees,
+      double pitchDevDegrees,
+      double yawDevDegrees,
+      double timestampSeconds) {}
 
   default void setRobotOrientation(
       Angle yaw,

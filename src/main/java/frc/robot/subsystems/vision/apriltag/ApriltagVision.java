@@ -2,6 +2,7 @@ package frc.robot.subsystems.vision.apriltag;
 
 import static edu.wpi.first.units.Units.Degrees;
 import static edu.wpi.first.units.Units.Meters;
+import static edu.wpi.first.units.Units.Seconds;
 
 import edu.wpi.first.math.MathUtil;
 import edu.wpi.first.math.Matrix;
@@ -140,19 +141,19 @@ public class ApriltagVision extends LoggedSubsystem {
               MathUtil.clamp(
                   stddevXY
                       * Math.pow(
-                          poseObservation.megaTagAverageTagDistanceFromCamera().in(Meters),
+                          poseObservation.megaTagAverageTagDistanceFromCameraMeters(),
                           VisionConstants.AprilTagVision.DISTANCE_EXPONENT)
                       / Math.pow(
                           poseObservation.megaTagTotalTagCount(),
                           VisionConstants.AprilTagVision.TAG_COUNT_EXPONENT),
-                  VisionConstants.AprilTagVision.MIN_DISTANCE_FROM_CAMERA_TO_TAG.in(Meters),
-                  VisionConstants.AprilTagVision.MAX_DISTANCE_FROM_CAMERA_TO_TAG.in(Meters));
+                  VisionConstants.AprilTagVision.MIN_XY_STDDEVS.in(Meters),
+                  VisionConstants.AprilTagVision.MAX_XY_STDDEVS.in(Meters));
 
           double stddevTheta = VisionConstants.AprilTagVision.BASE_THETA_STDDEVS.in(Degrees);
 
           poseEstimateConsumer.accept(
               poseObservation.megaTagPose3d().toPose2d(),
-              poseObservation.megaTagLatencyCompensatedTimestamp(),
+              Seconds.of(poseObservation.megaTagLatencyCompensatedTimestampSeconds()),
               VecBuilder.fill(stddevXY, stddevXY, stddevTheta));
         } else {
           robotPosesRejected.add(poseObservation.megaTagPose3d());
@@ -205,14 +206,12 @@ public class ApriltagVision extends LoggedSubsystem {
     if (observation.megaTagTotalTagCount() < 1)
       return VisionAprilTagIO.ObservationRejectionReason.OBSERVATION_HAS_NO_TAGS;
 
-    if (observation
-        .megaTagAverageTagDistanceFromCamera()
-        .gt(VisionConstants.AprilTagVision.MAX_DISTANCE_FROM_CAMERA_TO_TAG))
+    if (observation.megaTagAverageTagDistanceFromCameraMeters()
+        > VisionConstants.AprilTagVision.MAX_DISTANCE_FROM_CAMERA_TO_TAG.in(Meters))
       return VisionAprilTagIO.ObservationRejectionReason.TOO_FAR_FROM_CAMERA;
 
-    if (observation
-        .megaTagAverageTagDistanceFromCamera()
-        .lt(VisionConstants.AprilTagVision.MIN_DISTANCE_FROM_CAMERA_TO_TAG))
+    if (observation.megaTagAverageTagDistanceFromCameraMeters()
+        < VisionConstants.AprilTagVision.MIN_DISTANCE_FROM_CAMERA_TO_TAG.in(Meters))
       return VisionAprilTagIO.ObservationRejectionReason.TOO_CLOSE_TO_CAMERA;
 
     var robotPose = observation.megaTagPose3d();

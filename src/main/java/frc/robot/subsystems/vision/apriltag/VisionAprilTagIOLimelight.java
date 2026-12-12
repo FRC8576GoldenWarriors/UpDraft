@@ -25,7 +25,6 @@ import edu.wpi.first.networktables.TimestampedDoubleArray;
 import edu.wpi.first.units.measure.Angle;
 import edu.wpi.first.units.measure.AngularVelocity;
 import edu.wpi.first.units.measure.Dimensionless;
-import edu.wpi.first.units.measure.Distance;
 import edu.wpi.first.units.measure.Temperature;
 import edu.wpi.first.units.measure.Time;
 import edu.wpi.first.wpilibj.Timer;
@@ -397,20 +396,20 @@ public class VisionAprilTagIOLimelight implements VisionAprilTagIO {
       Time serverTimestamp = Microseconds.of(checkedObservation.timestamp);
       int tagCount = (int) checkedObservation.value[7];
       double tagSpan = checkedObservation.value[8];
-      Distance averageTagDistanceFromCamera = Meters.of(checkedObservation.value[9]);
-      Dimensionless averageTagArea = Percent.of(checkedObservation.value[10]);
+      double averageTagDistanceFromCameraMeters = checkedObservation.value[9];
+      double averageTagAreaPercent = checkedObservation.value[10];
 
       poseObservations.add(
           new PoseObservation(
               ObservationMethod.MT1,
               pose3d,
-              serverTimestamp.minus(totalLatency),
-              serverTimestamp,
-              totalLatency,
+              serverTimestamp.minus(totalLatency).in(Seconds),
+              serverTimestamp.in(Seconds),
+              totalLatency.in(Seconds),
               tagCount,
               tagSpan,
-              averageTagDistanceFromCamera,
-              averageTagArea));
+              averageTagDistanceFromCameraMeters,
+              averageTagAreaPercent));
     }
   }
 
@@ -437,20 +436,20 @@ public class VisionAprilTagIOLimelight implements VisionAprilTagIO {
       Time serverTimestamp = Microseconds.of(checkedObservation.timestamp);
       int tagCount = (int) checkedObservation.value[7];
       double tagSpan = checkedObservation.value[8];
-      Distance averageTagDistanceFromCamera = Meters.of(checkedObservation.value[9]);
-      Dimensionless averageTagArea = Percent.of(checkedObservation.value[10]);
+      double averageTagDistanceFromCameraMeters = checkedObservation.value[9];
+      double averageTagAreaPercent = checkedObservation.value[10];
 
       poseObservations.add(
           new PoseObservation(
               ObservationMethod.MT2,
               pose3d,
-              serverTimestamp.minus(totalLatency),
-              serverTimestamp,
-              totalLatency,
+              serverTimestamp.minus(totalLatency).in(Seconds),
+              serverTimestamp.in(Seconds),
+              totalLatency.in(Seconds),
               tagCount,
               tagSpan,
-              averageTagDistanceFromCamera,
-              averageTagArea));
+              averageTagDistanceFromCameraMeters,
+              averageTagAreaPercent));
     }
   }
 
@@ -465,13 +464,13 @@ public class VisionAprilTagIOLimelight implements VisionAprilTagIO {
       standardDeviations.add(
           new StandardDeviation(
               ObservationMethod.MT1,
-              Meters.of(checkedStddev.value[0]),
-              Meters.of(checkedStddev.value[1]),
-              Meters.of(checkedStddev.value[2]),
-              Degrees.of(checkedStddev.value[3]),
-              Degrees.of(checkedStddev.value[4]),
-              Degrees.of(checkedStddev.value[5]),
-              Microseconds.of(checkedStddev.timestamp)));
+              checkedStddev.value[0],
+              checkedStddev.value[1],
+              checkedStddev.value[2],
+              checkedStddev.value[3],
+              checkedStddev.value[4],
+              checkedStddev.value[5],
+              Microseconds.of(checkedStddev.timestamp).in(Seconds)));
     }
   }
 
@@ -482,22 +481,22 @@ public class VisionAprilTagIOLimelight implements VisionAprilTagIO {
 
     for (int i = 0; i + 6 < checkedAprilTagArray.length; i += 7) {
       int id = (int) checkedAprilTagArray[i];
-      Angle horizontalAngle = Degrees.of(checkedAprilTagArray[i + 1]);
-      Angle verticalAngle = Degrees.of(checkedAprilTagArray[i + 2]);
-      Dimensionless tagArea = Percent.of(checkedAprilTagArray[i + 3]);
-      Distance distanceToCamera = Meters.of(checkedAprilTagArray[i + 4]);
-      Distance distanceToRobot = Meters.of(checkedAprilTagArray[i + 5]);
-      Dimensionless tagAmbiguity = Percent.of(checkedAprilTagArray[i + 6]);
+      double horizontalAngleDegrees = checkedAprilTagArray[i + 1];
+      double verticalAngleDegrees = checkedAprilTagArray[i + 2];
+      double tagAreaPercent = checkedAprilTagArray[i + 3];
+      double distanceToCameraMeters = checkedAprilTagArray[i + 4];
+      double distanceToRobotMeters = checkedAprilTagArray[i + 5];
+      double tagAmbiguityPercent = checkedAprilTagArray[i + 6];
 
       aprilTagObservations.add(
           new AprilTag(
               id,
-              horizontalAngle,
-              verticalAngle,
-              tagArea,
-              distanceToCamera,
-              distanceToRobot,
-              tagAmbiguity));
+              horizontalAngleDegrees,
+              verticalAngleDegrees,
+              tagAreaPercent,
+              distanceToCameraMeters,
+              distanceToRobotMeters,
+              tagAmbiguityPercent));
     }
   }
 

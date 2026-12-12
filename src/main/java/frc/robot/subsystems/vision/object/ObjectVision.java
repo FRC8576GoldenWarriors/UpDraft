@@ -1,5 +1,6 @@
 package frc.robot.subsystems.vision.object;
 
+import static edu.wpi.first.units.Units.Degrees;
 import static edu.wpi.first.units.Units.Meters;
 import static edu.wpi.first.units.Units.Radians;
 import static edu.wpi.first.units.Units.Seconds;
@@ -110,25 +111,30 @@ public class ObjectVision extends LoggedSubsystem {
 
       for (ObjectDetection objectDetection : input.objectDetections) {
 
-        Translation2d objectTranslation =
+        Optional<Translation2d> maybeObjectTranslation =
             calculateFieldRelativeObjectTranslation(
-                    objectDetection.gamePiece(),
-                    io.getCameraPoseInRobotSpace(),
-                    robotPoseAtCapture,
-                    objectDetection.horizontalAngle(),
-                    objectDetection.verticalAngle())
-                .orElse(Translation2d.kZero);
+                objectDetection.gamePiece(),
+                io.getCameraPoseInRobotSpace(),
+                robotPoseAtCapture,
+                Degrees.of(objectDetection.horizontalAngleDegrees()),
+                Degrees.of(objectDetection.verticalAngleDegrees()));
+
+        // The ray never intersects the ground plane (or the detection is behind the camera), so
+        // there is no usable pose. Skip it instead of fabricating a pose at the field origin.
+        if (maybeObjectTranslation.isEmpty()) continue;
+
+        Translation2d objectTranslation = maybeObjectTranslation.get();
 
         ObjectPoseEstimation objectPoseEstimation =
             new ObjectPoseEstimation(
                 objectDetection.gamePiece(),
                 objectTranslation,
-                Meters.of(objectTranslation.getDistance(robotPoseAtCapture.getTranslation())),
+                objectTranslation.getDistance(robotPoseAtCapture.getTranslation()),
                 objectTranslation
                     .minus(robotPoseAtCapture.getTranslation())
                     .getAngle()
                     .minus(robotPoseAtCapture.getRotation())
-                    .getMeasure());
+                    .getRadians());
 
         VisionObjectIO.ObservationRejectionReason validObservation =
             isObservationValid(objectPoseEstimation);
@@ -137,23 +143,24 @@ public class ObjectVision extends LoggedSubsystem {
         if (validObservation == VisionObjectIO.ObservationRejectionReason.OBSERVATION_IS_OK) {
           validObjectPoses.add(objectPoseEstimation);
         } else {
-          allRejectedObjectPoses.add(objectPoseEstimation);
+          rejectedObjectPoses.add(objectPoseEstimation);
           rejectedObjectPosesReasons.add(validObservation);
         }
-
-        record(
-            "/" + io.getLimelightName() + "Camera/ObjectPoses",
-            objectPoses.toArray(ObjectPoseEstimation[]::new));
-        record(
-            "/" + io.getLimelightName() + "Camera/ValidObjectPoses",
-            validObjectPoses.toArray(ObjectPoseEstimation[]::new));
-        record(
-            "/" + io.getLimelightName() + "Camera/RejectedObjectPoses",
-            rejectedObjectPoses.toArray(ObjectPoseEstimation[]::new));
-        record(
-            "/" + io.getLimelightName() + "Camera/RejectedObjectPosesReasons",
-            rejectedObjectPosesReasons.toArray(VisionObjectIO.ObservationRejectionReason[]::new));
       }
+
+      // Log once per camera per loop (not once per detection).
+      record(
+          "/" + io.getLimelightName() + "Camera/ObjectPoses",
+          objectPoses.toArray(ObjectPoseEstimation[]::new));
+      record(
+          "/" + io.getLimelightName() + "Camera/ValidObjectPoses",
+          validObjectPoses.toArray(ObjectPoseEstimation[]::new));
+      record(
+          "/" + io.getLimelightName() + "Camera/RejectedObjectPoses",
+          rejectedObjectPoses.toArray(ObjectPoseEstimation[]::new));
+      record(
+          "/" + io.getLimelightName() + "Camera/RejectedObjectPosesReasons",
+          rejectedObjectPosesReasons.toArray(VisionObjectIO.ObservationRejectionReason[]::new));
 
       allObjectPoses.addAll(objectPoses);
       allValidObjectPoses.addAll(validObjectPoses);
@@ -211,14 +218,12 @@ public class ObjectVision extends LoggedSubsystem {
 
   private static VisionObjectIO.ObservationRejectionReason isObservationValid(
       ObjectPoseEstimation poseEstimation) {
-    if (poseEstimation
-        .objectDistance()
-        .lt(VisionConstants.AprilTagVision.MIN_DISTANCE_FROM_CAMERA_TO_TAG))
+    if (poseEstimation.objectDistanceMeters()
+        < VisionConstants.ObjectVision.MIN_DISTANCE_FROM_CAMERA_TO_OBJECT.in(Meters))
       return VisionObjectIO.ObservationRejectionReason.TOO_CLOSE_TO_CAMERA;
 
-    if (poseEstimation
-        .objectDistance()
-        .gt(VisionConstants.AprilTagVision.MAX_DISTANCE_FROM_CAMERA_TO_TAG))
+    if (poseEstimation.objectDistanceMeters()
+        > VisionConstants.ObjectVision.MAX_DISTANCE_FROM_CAMERA_TO_OBJECT.in(Meters))
       return VisionObjectIO.ObservationRejectionReason.TOO_FAR_FROM_CAMERA;
 
     Translation2d objectTranslation = poseEstimation.fieldRelativeObjectTranslation();
