@@ -18,6 +18,7 @@ import edu.wpi.first.math.geometry.Rotation2d;
 import edu.wpi.first.math.kinematics.ChassisSpeeds;
 import edu.wpi.first.math.numbers.N1;
 import edu.wpi.first.math.numbers.N3;
+import edu.wpi.first.math.trajectory.TrapezoidProfile;
 import edu.wpi.first.units.VoltageUnit;
 import edu.wpi.first.units.measure.Angle;
 import edu.wpi.first.units.measure.AngularVelocity;
@@ -158,4 +159,11 @@ public class SwerveConstants {
   // Collision Detection
   public static final double COLLISION_THRESHOLD = 2;
   public static final int SAMPLES_TO_USE_FOR_COLLISION = 3;
+
+  // Linear Pathing Constraints
+  // TODO: Define translation and rotation constraints for linear paths
+  public static final TrapezoidProfile.Constraints TRANSLATION_CONSTRAINTS =
+      new TrapezoidProfile.Constraints(0, 0);
+  public static final TrapezoidProfile.Constraints ROTATION_CONSTRAINTS =
+      new TrapezoidProfile.Constraints(0, 0);
 }

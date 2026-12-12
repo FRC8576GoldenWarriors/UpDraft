@@ -13,6 +13,7 @@ import static edu.wpi.first.units.Units.Volts;
 
 import com.ctre.phoenix6.Utils;
 import com.ctre.phoenix6.swerve.SwerveRequest;
+import com.ctre.phoenix6.swerve.utility.LinearPath;
 import com.ctre.phoenix6.swerve.utility.PhoenixPIDController;
 import edu.wpi.first.math.MathUtil;
 import edu.wpi.first.math.Matrix;
@@ -27,6 +28,7 @@ import edu.wpi.first.units.measure.LinearVelocity;
 import edu.wpi.first.units.measure.Time;
 import edu.wpi.first.wpilibj.DriverStation;
 import edu.wpi.first.wpilibj.DriverStation.Alliance;
+import edu.wpi.first.wpilibj.Timer;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
@@ -70,7 +72,8 @@ public class Swerve extends SubsystemBase
     SYS_ID_TRANSLATION,
     SYS_ID_STEER,
     SYS_ID_ROTATION,
-    WHEEL_RADIUS_CHARACTERIZATION;
+    WHEEL_RADIUS_CHARACTERIZATION,
+    LINEAR_PATH
   }
 
   private enum SystemState {
@@ -80,7 +83,8 @@ public class Swerve extends SubsystemBase
     IDLING,
     TAXIING,
     SETTING_MODULE_ROTATIONS,
-    SYS_ID
+    SYS_ID,
+    LINEAR_PATHING
   }
 
   private double xController = 0.0;
@@ -91,9 +95,15 @@ public class Swerve extends SubsystemBase
 
   private ChassisSpeeds wantedChassisSpeeds = SwerveConstants.ZERO_ROBOT_CHASSIS_SPEEDS;
 
+  private Pose2d wantedLinearPathTarget = Pose2d.kZero;
+
   private Rotation2d wantedRotationLockRotation = new Rotation2d();
 
   private Rotation2d[] wantedAbsoluteModuleRotations = new Rotation2d[4];
+
+  private LinearPath.State linearPathState = new LinearPath.State();
+
+  private Timer linearPathTimer = new Timer();
 
   private WantedState wantedState = WantedState.IDLE;
   private SystemState systemState = SystemState.IDLING;
@@ -116,6 +126,9 @@ public class Swerve extends SubsystemBase
       new SwerveRequest.SwerveDriveBrake()
           .withDriveRequestType(SwerveConstants.DRIVE_REQUEST_TYPE)
           .withSteerRequestType(SwerveConstants.STEER_REQUEST_TYPE);
+
+  private final LinearPath linearPathRequest =
+      new LinearPath(SwerveConstants.TRANSLATION_CONSTRAINTS, SwerveConstants.ROTATION_CONSTRAINTS);
 
   private final SetModuleRotationsAbsolute absoluteModuleRotationRequest =
       new SetModuleRotationsAbsolute();
@@ -276,6 +289,7 @@ public class Swerve extends SubsystemBase
       case SYS_ID_TRANSLATION, SYS_ID_STEER, SYS_ID_ROTATION, WHEEL_RADIUS_CHARACTERIZATION ->
           SystemState.SYS_ID;
       case IDLE -> SystemState.IDLING;
+      case LINEAR_PATH -> SystemState.LINEAR_PATHING;
       default -> SystemState.IDLING;
     };
   }
@@ -291,6 +305,8 @@ public class Swerve extends SubsystemBase
       case TAXIING -> taxiing();
 
       case SETTING_MODULE_ROTATIONS -> settingModuleRotations();
+
+      case LINEAR_PATHING -> linearPathing();
 
       case SYS_ID -> {}
 
@@ -349,6 +365,16 @@ public class Swerve extends SubsystemBase
         absoluteModuleRotationRequest.withModuleRotations(wantedAbsoluteModuleRotations));
   }
 
+  private void linearPathing() {
+    linearPathTimer.start();
+    linearPathState =
+        linearPathRequest.calculate(linearPathTimer.get(), linearPathState, wantedLinearPathTarget);
+    io.setSwerveState(teleopRequest.withSpeeds(linearPathState.speeds));
+    if (linearPathRequest.isFinished(linearPathTimer.get())) {
+      linearPathTimer.stop();
+    }
+  }
+
   public void acceptControllerInput(
       double xController, double yController, double omegaController) {
     this.xController = xController;
@@ -364,6 +390,15 @@ public class Swerve extends SubsystemBase
   public void setWantedAbsoluteModuleRotations(Rotation2d[] wantedAbsoluteRotations) {
     this.wantedAbsoluteModuleRotations = wantedAbsoluteRotations;
     setWantedState(WantedState.SET_MODULE_ROTATIONS);
+  }
+
+  public void setWantedLinearPathTarget(Pose2d target) {
+    if (!target.equals(wantedLinearPathTarget)) {
+      this.linearPathState = new LinearPath.State(swerveInputs.Pose, swerveInputs.Speeds);
+      this.linearPathTimer.reset();
+    }
+    this.wantedLinearPathTarget = target;
+    setWantedState(WantedState.LINEAR_PATH);
   }
 
   public void zeroHeading() {

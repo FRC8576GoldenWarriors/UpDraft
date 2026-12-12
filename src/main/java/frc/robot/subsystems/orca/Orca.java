@@ -37,7 +37,7 @@ public class Orca extends SubsystemBase {
     SYS_ID_TRANSLATION,
     SYS_ID_STEER,
     SYS_ID_ROTATION,
-    WHEEL_RADIUS_CHARACTERIZATION;
+    WHEEL_RADIUS_CHARACTERIZATION
   }
 
   private enum SystemState {
@@ -51,7 +51,7 @@ public class Orca extends SubsystemBase {
     SYS_ID_TRANSLATION,
     SYS_ID_STEER,
     SYS_ID_ROTATION,
-    WHEEL_RADIUS_CHARACTERIZATION;
+    WHEEL_RADIUS_CHARACTERIZATION
   }
 
   private WantedState wantedState = WantedState.IDLE;
