@@ -81,6 +81,6 @@ public class SkidDetector {
     prevTimeSecs = currentTime;
 
     return VecBuilder.fill(
-        deviation, deviation, SwerveConstants.DRIVETRAIN_BASE_STANDARD_DEVIATIONS.get(3, 1));
+        deviation, deviation, SwerveConstants.DRIVETRAIN_BASE_STANDARD_DEVIATIONS.get(2, 0));
   }
 }

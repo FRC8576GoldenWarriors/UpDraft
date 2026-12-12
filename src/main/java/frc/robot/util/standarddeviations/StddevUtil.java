@@ -11,13 +11,13 @@ public class StddevUtil {
       Matrix<N3, N1> firstStddev, Matrix<N3, N1> secondStddev) {
     return VecBuilder.fill(
         Math.sqrt(
+            firstStddev.get(0, 0) * firstStddev.get(0, 0)
+                + secondStddev.get(0, 0) * secondStddev.get(0, 0)),
+        Math.sqrt(
             firstStddev.get(1, 0) * firstStddev.get(1, 0)
                 + secondStddev.get(1, 0) * secondStddev.get(1, 0)),
         Math.sqrt(
             firstStddev.get(2, 0) * firstStddev.get(2, 0)
-                + secondStddev.get(2, 0) * secondStddev.get(2, 0)),
-        Math.sqrt(
-            firstStddev.get(3, 0) * firstStddev.get(3, 0)
-                + secondStddev.get(3, 0) * secondStddev.get(3, 0)));
+                + secondStddev.get(2, 0) * secondStddev.get(2, 0)));
   }
 }
