@@ -1,0 +1,84 @@
+{
+ "name":"testpathsforchoreo",
+ "version":2,
+ "type":"Swerve",
+ "variables":{
+  "expressions":{},
+  "poses":{}
+ },
+ "config":{
+  "frontLeft":{
+   "x":{
+    "exp":"11.875 in",
+    "val":0.301625
+   },
+   "y":{
+    "exp":"11.875 in",
+    "val":0.301625
+   }
+  },
+  "backLeft":{
+   "x":{
+    "exp":"-11.875 in",
+    "val":-0.301625
+   },
+   "y":{
+    "exp":"11.875 in",
+    "val":0.301625
+   }
+  },
+  "mass":{
+   "exp":"110.6 lbs",
+   "val":50.167316122
+  },
+  "inertia":{
+   "exp":"3 kg m ^ 2",
+   "val":3.0
+  },
+  "gearing":{
+   "exp":"6.026785714",
+   "val":6.026785714
+  },
+  "radius":{
+   "exp":"2 in",
+   "val":0.0508
+  },
+  "vmax":{
+   "exp":"4800 RPM",
+   "val":502.6548245743669
+  },
+  "tmax":{
+   "exp":"1.55 N * m",
+   "val":1.55
+  },
+  "cof":{
+   "exp":"2.255",
+   "val":2.255
+  },
+  "bumper":{
+   "front":{
+    "exp":"17.85 in",
+    "val":0.45339
+   },
+   "side":{
+    "exp":"17.448 in",
+    "val":0.4431792
+   },
+   "back":{
+    "exp":"17.85 in",
+    "val":0.45339
+   }
+  },
+  "differentialTrackWidth":{
+   "exp":"22 in",
+   "val":0.5588
+  }
+ },
+ "generationFeatures":[],
+ "codegen":{
+  "root":"../C:/chooreolibproper",
+  "genVars":true,
+  "genTrajData":true,
+  "useChoreoLib":true
+ }
+}
