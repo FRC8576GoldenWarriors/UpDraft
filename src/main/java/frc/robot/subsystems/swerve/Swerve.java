@@ -12,6 +12,7 @@ import static edu.wpi.first.units.Units.Volts;
 
 import choreo.trajectory.SwerveSample;
 import com.ctre.phoenix6.swerve.SwerveRequest;
+import com.ctre.phoenix6.swerve.SwerveRequest.ForwardPerspectiveValue;
 import com.ctre.phoenix6.swerve.utility.PhoenixPIDController;
 import edu.wpi.first.math.MathUtil;
 import edu.wpi.first.math.controller.PIDController;
@@ -97,6 +98,15 @@ public class Swerve extends SwerveStateMachine {
 
   private final SwerveRequest.ApplyFieldSpeeds teleopRequest =
       new SwerveRequest.ApplyFieldSpeeds()
+          .withDesaturateWheelSpeeds(SwerveConstants.DESATURATE_WHEEL_SPEEDS)
+          .withDriveRequestType(SwerveConstants.DRIVE_REQUEST_TYPE)
+          .withSteerRequestType(SwerveConstants.STEER_REQUEST_TYPE);
+
+  // Choreo samples are already in blue-origin field coordinates (alliance flipping is handled by
+  // AutoFactory), so auto must NOT apply the operator perspective rotation.
+  private final SwerveRequest.ApplyFieldSpeeds autoRequest =
+      new SwerveRequest.ApplyFieldSpeeds()
+          .withForwardPerspective(ForwardPerspectiveValue.BlueAlliance)
           .withDesaturateWheelSpeeds(SwerveConstants.DESATURATE_WHEEL_SPEEDS)
           .withDriveRequestType(SwerveConstants.DRIVE_REQUEST_TYPE)
           .withSteerRequestType(SwerveConstants.STEER_REQUEST_TYPE);
@@ -287,7 +297,7 @@ public class Swerve extends SwerveStateMachine {
   }
 
   protected void autoDriving() {
-    io.setSwerveState(teleopRequest.withSpeeds(wantedChassisSpeeds));
+    io.setSwerveState(autoRequest.withSpeeds(wantedChassisSpeeds));
   }
 
   protected void rotationLocking() {
@@ -346,6 +356,15 @@ public class Swerve extends SwerveStateMachine {
 
   public void followTrajectory(SwerveSample sample) {
     Pose2d pose = getPose();
+
+    // Tracking error logging for tuning the auto PID gains in AdvantageScope
+    record("Auto/TargetPose", sample.getPose());
+    record("Auto/ErrorX", sample.x - pose.getX());
+    record("Auto/ErrorY", sample.y - pose.getY());
+    record(
+        "Auto/ErrorHeading",
+        MathUtil.angleModulus(sample.heading - pose.getRotation().getRadians()));
+
     wantedChassisSpeeds =
         new ChassisSpeeds(
             sample.vx + autoXController.calculate(pose.getX(), sample.x),
