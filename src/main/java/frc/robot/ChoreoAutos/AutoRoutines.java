@@ -50,7 +50,6 @@ public class AutoRoutines {
     RobotModeTriggers.autonomous().whileTrue(autoChooser.selectedCommandScheduler());
   }
 
-
   private Command runIntake() {
     return Commands.startEnd(
         () -> orca.setWantedState(Orca.WantedState.INTAKE),
@@ -104,7 +103,7 @@ public class AutoRoutines {
     return routine;
   }
 
-  private AutoRoutine testturn() {
+  private AutoRoutine routine() {
     AutoRoutine routine = autoFactory.newRoutine("test_turn");
     AutoTrajectory turntestuno = routine.trajectory(turntes);
 
