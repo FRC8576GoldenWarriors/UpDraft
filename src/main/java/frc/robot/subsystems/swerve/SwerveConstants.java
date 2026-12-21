@@ -101,8 +101,19 @@ public class SwerveConstants {
 
   // Choreo pose tracking (initial gains, tune on the actual robot).
   public static final double AUTO_TRANSLATION_KP = 2.0;
+  public static final double AUTO_TRANSLATION_KI = 0.0;
+  public static final double AUTO_TRANSLATION_KD = 0.0;
   public static final double AUTO_HEADING_KP = 3.0;
+  public static final double AUTO_HEADING_KI = 0.0;
+  public static final double AUTO_HEADING_KD = 0.0;
   public static final boolean AUTO_USE_WHEEL_FORCE_FEEDFORWARD = false;
+
+  public static final double AUTO_MAX_CORRECTION_VELOCITY_MPS = 1.5;
+  public static final double AUTO_MAX_CORRECTION_OMEGA_RAD_PER_SEC = Math.PI;
+
+  public static final double AUTO_END_TRANSLATION_TOLERANCE_METERS = 0.03;
+  public static final double AUTO_END_HEADING_TOLERANCE_RADIANS = Math.toRadians(2.0);
+  public static final double AUTO_END_CORRECTION_TIMEOUT_SECONDS = 0.75;
 
   // Heading PID
   public static final double ROTATION_KP = 5;

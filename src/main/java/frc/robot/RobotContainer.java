@@ -147,6 +147,7 @@ public class RobotContainer {
 
   public void prepareAutonomous() {
     swerve.stopTrajectory();
+    swerve.acceptControllerInput(0, 0, 0);
     orca.setWantedState(Orca.WantedState.AUTONOMOUS);
   }
 

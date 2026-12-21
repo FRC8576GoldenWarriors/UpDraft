@@ -108,11 +108,20 @@ public class Swerve extends SubsystemBase {
           .withSteerRequestType(SwerveConstants.STEER_REQUEST_TYPE);
 
   private final PIDController trajectoryXController =
-      new PIDController(SwerveConstants.AUTO_TRANSLATION_KP, 0, 0);
+      new PIDController(
+          SwerveConstants.AUTO_TRANSLATION_KP,
+          SwerveConstants.AUTO_TRANSLATION_KI,
+          SwerveConstants.AUTO_TRANSLATION_KD);
   private final PIDController trajectoryYController =
-      new PIDController(SwerveConstants.AUTO_TRANSLATION_KP, 0, 0);
+      new PIDController(
+          SwerveConstants.AUTO_TRANSLATION_KP,
+          SwerveConstants.AUTO_TRANSLATION_KI,
+          SwerveConstants.AUTO_TRANSLATION_KD);
   private final PIDController trajectoryHeadingController =
-      new PIDController(SwerveConstants.AUTO_HEADING_KP, 0, 0);
+      new PIDController(
+          SwerveConstants.AUTO_HEADING_KP,
+          SwerveConstants.AUTO_HEADING_KI,
+          SwerveConstants.AUTO_HEADING_KD);
   private final double[] zeroWheelForces = new double[4];
 
   private final SwerveRequest.FieldCentricFacingAngle rotationLockRequest =
@@ -372,18 +381,59 @@ public class Swerve extends SubsystemBase {
       return;
     }
 
+    // Keep force feedforward off until the Choreo robot model matches TunerConstants.
+    double[] forceX =
+        SwerveConstants.AUTO_USE_WHEEL_FORCE_FEEDFORWARD ? sample.moduleForcesX() : zeroWheelForces;
+    double[] forceY =
+        SwerveConstants.AUTO_USE_WHEEL_FORCE_FEEDFORWARD ? sample.moduleForcesY() : zeroWheelForces;
+    trackPose(
+        sample.getPose(), new ChassisSpeeds(sample.vx, sample.vy, sample.omega), forceX, forceY);
+  }
+
+  public void correctToPose(Pose2d target) {
+    if (!DriverStation.isAutonomousEnabled() || wantedState != WantedState.FOLLOW_TRAJECTORY) {
+      return;
+    }
+    trackPose(target, new ChassisSpeeds(), zeroWheelForces, zeroWheelForces);
+  }
+
+  public boolean isAtPose(Pose2d target) {
+    Pose2d pose = getPose();
+    if (pose == null || target == null) {
+      return false;
+    }
+    return pose.getTranslation().getDistance(target.getTranslation())
+            <= SwerveConstants.AUTO_END_TRANSLATION_TOLERANCE_METERS
+        && Math.abs(pose.getRotation().minus(target.getRotation()).getRadians())
+            <= SwerveConstants.AUTO_END_HEADING_TOLERANCE_RADIANS;
+  }
+
+  private void trackPose(
+      Pose2d target, ChassisSpeeds feedforward, double[] forceX, double[] forceY) {
     Pose2d pose = getPose();
     if (pose == null) {
       stopTrajectory();
       return;
     }
+
+    double maxV = SwerveConstants.AUTO_MAX_CORRECTION_VELOCITY_MPS;
+    double maxOmega = SwerveConstants.AUTO_MAX_CORRECTION_OMEGA_RAD_PER_SEC;
+    double xCorrection =
+        MathUtil.clamp(trajectoryXController.calculate(pose.getX(), target.getX()), -maxV, maxV);
+    double yCorrection =
+        MathUtil.clamp(trajectoryYController.calculate(pose.getY(), target.getY()), -maxV, maxV);
+    double headingCorrection =
+        MathUtil.clamp(
+            trajectoryHeadingController.calculate(
+                pose.getRotation().getRadians(), target.getRotation().getRadians()),
+            -maxOmega,
+            maxOmega);
+
     ChassisSpeeds speeds =
         new ChassisSpeeds(
-            sample.vx + trajectoryXController.calculate(pose.getX(), sample.x),
-            sample.vy + trajectoryYController.calculate(pose.getY(), sample.y),
-            sample.omega
-                + trajectoryHeadingController.calculate(
-                    pose.getRotation().getRadians(), sample.heading));
+            feedforward.vxMetersPerSecond + xCorrection,
+            feedforward.vyMetersPerSecond + yCorrection,
+            feedforward.omegaRadiansPerSecond + headingCorrection);
 
     if (!Double.isFinite(speeds.vxMetersPerSecond)
         || !Double.isFinite(speeds.vyMetersPerSecond)
@@ -393,11 +443,6 @@ public class Swerve extends SubsystemBase {
       return;
     }
 
-    // Keep force feedforward off until the Choreo robot model matches TunerConstants.
-    double[] forceX =
-        SwerveConstants.AUTO_USE_WHEEL_FORCE_FEEDFORWARD ? sample.moduleForcesX() : zeroWheelForces;
-    double[] forceY =
-        SwerveConstants.AUTO_USE_WHEEL_FORCE_FEEDFORWARD ? sample.moduleForcesY() : zeroWheelForces;
     io.setSwerveState(
         trajectoryRequest
             .withSpeeds(speeds)
@@ -405,14 +450,17 @@ public class Swerve extends SubsystemBase {
             .withWheelForceFeedforwardsY(forceY));
 
     String logPath = SwerveConstants.LOG_PATH + "Choreo/";
-    Logger.recordOutput(logPath + "TargetPose", sample.getPose());
+    Logger.recordOutput(logPath + "TargetPose", target);
     Logger.recordOutput(logPath + "ActualPose", pose);
     Logger.recordOutput(logPath + "TargetSpeeds", speeds);
-    Logger.recordOutput(logPath + "XErrorMeters", sample.x - pose.getX());
-    Logger.recordOutput(logPath + "YErrorMeters", sample.y - pose.getY());
+    Logger.recordOutput(
+        logPath + "CorrectionSpeeds",
+        new ChassisSpeeds(xCorrection, yCorrection, headingCorrection));
+    Logger.recordOutput(logPath + "XErrorMeters", target.getX() - pose.getX());
+    Logger.recordOutput(logPath + "YErrorMeters", target.getY() - pose.getY());
     Logger.recordOutput(
         logPath + "HeadingErrorRadians",
-        MathUtil.angleModulus(sample.heading - pose.getRotation().getRadians()));
+        MathUtil.angleModulus(target.getRotation().getRadians() - pose.getRotation().getRadians()));
   }
 
   /** Always clear both speed and wheel force requests, including after interruption. */
