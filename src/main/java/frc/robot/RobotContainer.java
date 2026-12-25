@@ -15,21 +15,33 @@ import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
 import edu.wpi.first.wpilibj2.command.button.RobotModeTriggers;
 import frc.robot.autos.ChoreoAutos;
 import frc.robot.generated.TunerConstants;
+import frc.robot.subsystems.cradle.Cradle;
+import frc.robot.subsystems.cradle.CradleCANrangeIO;
+import frc.robot.subsystems.intake.Intake;
+import frc.robot.subsystems.intake.IntakeIOTalonFX;
 import frc.robot.subsystems.orca.Orca;
 import frc.robot.subsystems.orca.OrcaConstants;
 import frc.robot.subsystems.swerve.Swerve;
 import frc.robot.subsystems.swerve.SwerveIOCTRE;
+import frc.robot.subsystems.transport.Transport;
+import frc.robot.subsystems.transport.TransportIOTalonFx;
 import java.util.function.Supplier;
 
 public class RobotContainer {
   private final CommandXboxController controller = new CommandXboxController(0);
   private final Orca orca;
   private final Swerve swerve;
+  private final Intake intake;
+  private final Transport transport;
+  private final Cradle cradle;
   private final ChoreoAutos choreoAutos;
   private final SendableChooser<Supplier<Command>> autoChooser = new SendableChooser<>();
 
   public RobotContainer() {
     swerve = buildSwerveSubsystem();
+    intake = new Intake(new IntakeIOTalonFX());
+    transport = new Transport(new TransportIOTalonFx());
+    cradle = new Cradle(new CradleCANrangeIO());
     orca = buildOrcaSubsystem();
     choreoAutos = new ChoreoAutos(swerve);
     autoChooser.setDefaultOption("Do Nothing", Commands::none);
@@ -176,6 +188,18 @@ public class RobotContainer {
 
   public Swerve getSwerveSubsystem() {
     return this.swerve;
+  }
+
+  public Intake getIntakeSubsystem() {
+    return this.intake;
+  }
+
+  public Transport getTransportSubsystem() {
+    return this.transport;
+  }
+
+  public Cradle getCradleSubsystem() {
+    return this.cradle;
   }
 
   private Orca buildOrcaSubsystem() {

@@ -1,0 +1,241 @@
+package frc.robot.subsystems.arm;
+
+import static edu.wpi.first.units.Units.Rotations;
+
+import frc.robot.util.loggedimpl.LoggedSystemState;
+import frc.robot.util.loggedimpl.LoggedWantedState;
+import frc.robot.util.loggedtunable.LoggedTunableDouble;
+
+public class Arm extends ArmStateMachine {
+
+  private ArmIO io;
+
+  private ArmIOInputsAutoLogged inputs = new ArmIOInputsAutoLogged();
+
+  private WantedState wantedState = WantedState.IDLE;
+  private SystemState systemState = SystemState.IDLING;
+
+  private final LoggedTunableDouble manualPositionSetpoint;
+
+  private boolean isHomed = false;
+
+  public enum WantedState implements LoggedWantedState {
+    IDLE,
+    PICKUP_CORAL,
+    HOLD_CORAL,
+    CORAL_L1,
+    CORAL_L2,
+    CORAL_L3,
+    CORAL_L4,
+    ALGAE_L1,
+    ALGAE_L2,
+    ALGAE_FLOOR,
+    ALGAE_LOLIPOP,
+    ALGAE_BARGE,
+    ALGAE_PROCESSOR,
+    HOME,
+    STANDBY,
+    POSITION_MANUALLY,
+    ZERO
+  }
+
+  public enum SystemState implements LoggedSystemState {
+    IDLING,
+    PICKING_UP_CORAL,
+    HOLDING_CORAL,
+    MOVING_TO_CORAL_L1,
+    MOVING_TO_CORAL_L2,
+    MOVING_TO_CORAL_L3,
+    MOVING_TO_CORAL_L4,
+    MOVING_TO_ALGAE_L1,
+    MOVING_TO_ALGAE_L2,
+    MOVING_TO_ALGAE_FLOOR,
+    MOVING_TO_ALGAE_LOLIPOP,
+    MOVING_TO_ALGAE_BARGE,
+    MOVING_TO_ALGAE_PROCESSOR,
+    HOMING,
+    STANDING_BY,
+    POSITIONING_MANUALLY,
+    ZEROING
+  }
+
+  public Arm(ArmIO io) {
+    super(ArmConstants.LOG_PATH, io.getCurrentSignals());
+    this.io = io;
+    manualPositionSetpoint =
+        newSubsystemLoggedTunableDouble(
+            "ManualSetpoint", (value) -> {}, ArmConstants.TUNING_MODE_ENABLED);
+  }
+
+  @Override
+  public void periodic() {
+    io.updateInputs(inputs);
+    processInputs(inputs);
+
+    systemState = handleStateTransition();
+    recordWantedState(wantedState);
+    recordSystemState(systemState);
+    record("isHomed", isHomed);
+
+    applyStates();
+  }
+
+  private SystemState handleStateTransition() {
+    return switch (wantedState) {
+      case IDLE -> SystemState.IDLING;
+      case PICKUP_CORAL -> SystemState.PICKING_UP_CORAL;
+      case HOLD_CORAL -> SystemState.HOLDING_CORAL;
+      case CORAL_L1 -> SystemState.MOVING_TO_CORAL_L1;
+      case CORAL_L2 -> SystemState.MOVING_TO_CORAL_L2;
+      case CORAL_L3 -> SystemState.MOVING_TO_CORAL_L3;
+      case CORAL_L4 -> SystemState.MOVING_TO_CORAL_L4;
+      case ALGAE_L1 -> SystemState.MOVING_TO_ALGAE_L1;
+      case ALGAE_L2 -> SystemState.MOVING_TO_ALGAE_L2;
+      case ALGAE_FLOOR -> SystemState.MOVING_TO_ALGAE_FLOOR;
+      case ALGAE_LOLIPOP -> SystemState.MOVING_TO_ALGAE_LOLIPOP;
+      case ALGAE_BARGE -> SystemState.MOVING_TO_ALGAE_BARGE;
+      case ALGAE_PROCESSOR -> SystemState.MOVING_TO_ALGAE_PROCESSOR;
+      case HOME -> {
+        if (systemState != SystemState.HOMING) {
+          isHomed = false;
+        }
+        yield SystemState.HOMING;
+      }
+      case STANDBY -> SystemState.STANDING_BY;
+      case POSITION_MANUALLY -> SystemState.POSITIONING_MANUALLY;
+      case ZERO -> SystemState.ZEROING;
+      default -> SystemState.IDLING;
+    };
+  }
+
+  private void applyStates() {
+    switch (systemState) {
+      case IDLING -> idling();
+      case PICKING_UP_CORAL -> pickingUpCoral();
+      case HOLDING_CORAL -> holdingCoral();
+      case MOVING_TO_CORAL_L1 -> movingToCoralL1();
+      case MOVING_TO_CORAL_L2 -> movingToCoralL2();
+      case MOVING_TO_CORAL_L3 -> movingToCoralL3();
+      case MOVING_TO_CORAL_L4 -> movingToCoralL4();
+      case MOVING_TO_ALGAE_L1 -> movingToAlgaeL1();
+      case MOVING_TO_ALGAE_L2 -> movingToAlgaeL2();
+      case MOVING_TO_ALGAE_FLOOR -> movingToAlgaeFloor();
+      case MOVING_TO_ALGAE_LOLIPOP -> movingToAlgaeLolipop();
+      case MOVING_TO_ALGAE_BARGE -> movingToBarge();
+      case MOVING_TO_ALGAE_PROCESSOR -> movingToAlgaeProcessor();
+      case HOMING -> homing();
+      case STANDING_BY -> standingBy();
+      case POSITIONING_MANUALLY -> positioningManually();
+      case ZEROING -> zeroing();
+      default -> idling();
+    }
+  }
+
+  @Override
+  protected void idling() {
+    io.idle();
+  }
+
+  @Override
+  protected void pickingUpCoral() {
+    io.setWantedArmPosition(ArmConstants.PICKUP_CORAL_POSITION);
+  }
+
+  @Override
+  protected void holdingCoral() {
+    io.setWantedArmPosition(ArmConstants.HOLDING_CORAL_POSITION);
+  }
+
+  @Override
+  protected void movingToCoralL1() {
+    io.setWantedArmPosition(ArmConstants.CORAL_L1_POSITION);
+  }
+
+  @Override
+  protected void movingToCoralL2() {
+    io.setWantedArmPosition(ArmConstants.CORAL_L2_POSITION);
+  }
+
+  @Override
+  protected void movingToCoralL3() {
+    io.setWantedArmPosition(ArmConstants.CORAL_L3_POSITION);
+  }
+
+  @Override
+  protected void movingToCoralL4() {
+    io.setWantedArmPosition(ArmConstants.CORAL_L4_POSITION);
+  }
+
+  @Override
+  protected void movingToAlgaeL1() {
+    io.setWantedArmPosition(ArmConstants.ALGAE_L1_POSITION);
+  }
+
+  @Override
+  protected void movingToAlgaeL2() {
+    io.setWantedArmPosition(ArmConstants.ALGAE_L2_POSITION);
+  }
+
+  @Override
+  protected void movingToAlgaeFloor() {
+    io.setWantedArmPosition(ArmConstants.ALGAE_FLOOR_POSITION);
+  }
+
+  @Override
+  protected void movingToAlgaeLolipop() {
+    io.setWantedArmPosition(ArmConstants.ALGAE_LOLIPOP_POSITION);
+  }
+
+  @Override
+  protected void movingToAlgaeProcessor() {
+    io.setWantedArmPosition(ArmConstants.ALGAE_PROCESSOR_POSITION);
+  }
+
+  @Override
+  protected void movingToBarge() {
+    io.setWantedArmPosition(ArmConstants.ALGAE_BARGE_POSITION);
+  }
+
+  @Override
+  protected void standingBy() {
+    io.setWantedArmPosition(ArmConstants.STANDBY_POSITION);
+  }
+
+  protected void zeroing() {
+    io.zero();
+    setWantedState(WantedState.IDLE);
+  }
+
+  @Override
+  protected void homing() {
+    isHomed = io.home(inputs.pivotCurrent, inputs.pivotVelocity);
+    if (isHomed) {
+      setWantedState(WantedState.IDLE);
+    }
+  }
+
+  @Override
+  protected void positioningManually() {
+    io.setWantedArmPosition(Rotations.of(manualPositionSetpoint.get()));
+  }
+
+  public void setWantedState(WantedState wantedState) {
+    this.wantedState = wantedState;
+  }
+
+  public WantedState getWantedState() {
+    return wantedState;
+  }
+
+  public boolean homed() {
+    return isHomed;
+  }
+
+  public boolean atSetpoint() {
+    return io.atSetpoint();
+  }
+
+  public boolean systemStateEquals(SystemState systemState) {
+    return this.systemState == systemState;
+  }
+}
