@@ -63,8 +63,7 @@ public class Intake extends IntakeStateMachine {
                 Volts.of(4),
                 Seconds.of(4),
                 (state) ->
-                    Logger.recordOutput(
-                        IntakeConstants.LOG_PATH + "SysIdState", state.toString())),
+                    Logger.recordOutput(IntakeConstants.LOG_PATH + "SysIdState", state.toString())),
             new SysIdRoutine.Mechanism(this::voltageIn, null, this));
   }
 
