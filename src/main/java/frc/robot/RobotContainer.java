@@ -1,7 +1,3 @@
-// Copyright (c) FIRST and other WPILib contributors.
-// Open Source Software; you can modify and/or share it under the terms of
-// the WPILib BSD license file in the root directory of this project.
-
 package frc.robot;
 
 import com.ctre.phoenix6.swerve.SwerveModuleConstants;
@@ -25,12 +21,14 @@ import frc.robot.subsystems.swerve.Swerve;
 import frc.robot.subsystems.swerve.SwerveIOCTRE;
 import frc.robot.subsystems.transport.Transport;
 import frc.robot.subsystems.transport.TransportIOTalonFx;
+import frc.robot.tuning.ChoreoTuner;
 import java.util.function.Supplier;
 
 public class RobotContainer {
   private final CommandXboxController controller = new CommandXboxController(0);
   private final Orca orca;
   private final Swerve swerve;
+  private SwerveIOCTRE swerveIO;
   private final Intake intake;
   private final Transport transport;
   private final Cradle cradle;
@@ -48,10 +46,11 @@ public class RobotContainer {
     autoChooser.addOption("Choreo - SimplePath", choreoAutos::simplePath);
     SmartDashboard.putData("Auto Chooser", autoChooser);
     configureBindings();
+
+    new ChoreoTuner(swerveIO, swerve, orca).bindTo(controller.rightBumper());
   }
 
   private void configureBindings() {
-
     swerve.setDefaultCommand(
         swerve
             .runEnd(
@@ -75,12 +74,7 @@ public class RobotContainer {
       controller
           .rightBumper()
           .and(RobotModeTriggers.teleop())
-          .onTrue(
-              Commands.runOnce(
-                  () ->
-                      orca.setWantedState(
-                          OrcaConstants
-                              .WANTED_SYS_ID_STATE))); // Im not sure whether to change this or not
+          .onTrue(Commands.runOnce(() -> orca.setWantedState(OrcaConstants.WANTED_SYS_ID_STATE)));
       controller
           .x()
           .and(controller.a())
@@ -142,14 +136,6 @@ public class RobotContainer {
         .onFalse(
             Commands.runOnce(() -> orca.setWantedState(Orca.WantedState.IDLE))
                 .onlyIf(DriverStation::isTeleopEnabled));
-
-    // // Run SysId routines when holding back/start and X/Y.
-    // // Note that each routine should be run exactly once in a single log.
-    // controller.back().and(controller.y()).whileTrue(swerve.sysIdDynamic(Direction.kForward));
-    // controller.back().and(controller.x()).whileTrue(swerve.sysIdDynamic(Direction.kReverse));
-    // controller.start().and(controller.y()).whileTrue(swerve.sysIdQuasistatic(Direction.kForward));
-    // controller.start().and(controller.x()).whileTrue(swerve.sysIdQuasistatic(Direction.kReverse));
-
   }
 
   public Command getAutonomousCommand() {
@@ -183,7 +169,8 @@ public class RobotContainer {
     moduleConstants[2] = TunerConstants.BackLeft;
     moduleConstants[3] = TunerConstants.BackRight;
 
-    return new Swerve(new SwerveIOCTRE(TunerConstants.DrivetrainConstants, moduleConstants));
+    swerveIO = new SwerveIOCTRE(TunerConstants.DrivetrainConstants, moduleConstants);
+    return new Swerve(swerveIO);
   }
 
   public Swerve getSwerveSubsystem() {
